@@ -9,6 +9,14 @@ A new session forgets what went wrong in the last one. oh-my-mem writes it down 
 
 <p align="center"><sub>A real run, cut to the steps that matter. <a href="docs/demo/README.md">How it was recorded, and the runs that went otherwise</a></sub></p>
 
+## First, count yours
+
+```bash
+npx repeat-offender
+```
+
+It counts how many times your Claude made a mistake that it had already made in an earlier conversation, and draws [a picture of it](repeat-offender/README.md). Nothing to install, nothing leaves your computer, no AI call.
+
 ## Install
 
 ```bash

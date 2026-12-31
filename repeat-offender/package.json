@@ -1,0 +1,23 @@
+{
+  "name": "repeat-offender",
+  "version": "0.1.0",
+  "description": "How many times did your Claude make the same mistake again? One command, one picture, nothing leaves your computer.",
+  "type": "module",
+  "bin": { "repeat-offender": "cli.mjs" },
+  "files": ["cli.mjs", "lib/", "assets/"],
+  "scripts": {
+    "art": "node build/art.mjs",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=18" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hyunjae-labs/oh-my-mem.git",
+    "directory": "repeat-offender"
+  },
+  "homepage": "https://github.com/hyunjae-labs/oh-my-mem/tree/main/repeat-offender#readme",
+  "bugs": "https://github.com/hyunjae-labs/oh-my-mem/issues",
+  "keywords": ["claude-code", "claude", "ai-agents", "mistakes", "cli", "stats", "memory"],
+  "author": "hyunjae-labs",
+  "license": "MIT"
+}

@@ -1,0 +1,29 @@
+name: Publish repeat-offender to npm
+
+# Started by hand. npm has to trust this file by its name and repository
+# (`npm trust`), as with publish.yml; the first version is published from a computer.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: repeat-offender
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - run: npm test
+      - run: npm publish
