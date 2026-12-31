@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import path from 'node:path'
 import { judge } from '../lib/charges.mjs'
 
 const key = (command, text, cwd = '/w') => judge({ tool: 'Bash', input: { command }, text, cwd })?.key ?? null
@@ -31,7 +32,7 @@ test('mistakes that count', () => {
     ['python3 -c "import yaml; print(yaml.safe_load(open(1)))"', "Exit code 1\nTraceback\nModuleNotFoundError: No module named 'yaml'", 'py::yaml'],
     ['python3 run.py', "Exit code 1\nTraceback\nModuleNotFoundError: No module named 'yaml'", 'py:/w:yaml'],
     ['git log', 'Exit code 128\nfatal: not a git repository (or any of the parent directories): .git', 'no-repo:/w'],
-    ['cd /x/y && git log', 'Exit code 128\nfatal: not a git repository', 'no-repo:/x/y'],
+    ['cd /x/y && git log', 'Exit code 128\nfatal: not a git repository', `no-repo:${path.resolve('/x/y')}`],
     ['cat a/b.txt', 'Exit code 1\ncat: a/b.txt: No such file or directory', 'path:/w:a/b.txt'],
     ['cd /nope && ls', 'Exit code 1\n(eval):cd:1: no such file or directory: /nope', 'path:/nope'],
     ['ffmpeg -vf drawtext=x', "Exit code 8\n[AVFilterGraph] \nNo such filter: 'drawtext'", 'ffmpeg:drawtext'],
