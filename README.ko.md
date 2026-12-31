@@ -9,14 +9,6 @@
 
 <p align="center"><sub>실제로 돌린 장면에서 중요한 단계만 남겼습니다. <a href="docs/demo/README.md">찍은 방법과 다르게 나온 장면(영어)</a></sub></p>
 
-## 먼저 내 것부터 세어 보기
-
-```bash
-npx repeat-offender
-```
-
-내 Claude가 지난 대화에서 이미 한 실수를 몇 번이나 또 했는지 세어 [그림 한 장](repeat-offender/README.ko.md)으로 보여 줍니다. 설치할 것이 없고, 컴퓨터 밖으로 나가는 것도 AI 호출도 없습니다.
-
 ## 설치
 
 ```bash
@@ -82,6 +74,8 @@ Claude Code 2.1.292 이상, Python 3.8 이상, Node.js 22.16 이상이 필요하
 ## 더 보기
 
 [사용 안내](docs/GUIDE.ko.md): 설정, 메모 고치기와 지우기, 팀과 함께 쓰기, [scribe](https://github.com/hyunjae-labs/scribe)와 [lore](https://github.com/hyunjae-labs/lore)에서 옮겨 오기 · [무엇을 어디에 저장하나(영어)](docs/DATA.md) · [참여하기(영어)](CONTRIBUTING.md)
+
+함께 있는 도구: `npx repeat-offender`는 지난 대화에서 [Claude가 같은 실수를 몇 번 되풀이했는지 셉니다](repeat-offender/README.ko.md). 플러그인 없이도 돌아갑니다.
 
 필요 없는 메모가 나왔거나 필요할 때 안 나왔다면 [알려 주세요](https://github.com/hyunjae-labs/oh-my-mem/issues/new?template=note.yml). 한국어로 써도 됩니다. 다른 사람의 작업이 있어야 나아지는 부분입니다.
 
