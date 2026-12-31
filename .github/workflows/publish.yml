@@ -68,3 +68,38 @@ jobs:
         run: |
           npm publish --dry-run --force --loglevel verbose 2>&1 | tee publish.log
           grep -q "oidc Successfully retrieved and set token" publish.log
+
+  # The MCP registry lists what is on npm, so this comes after it. A failure here leaves npm as it is
+  registry:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      PUBLISHER: https://github.com/modelcontextprotocol/registry/releases/download/v1.8.63/mcp-publisher_linux_amd64.tar.gz
+      PUBLISHER_SHA256: f941fe70294f400d98705b584c889d68172409eca22b392cc1e0a59eaf2ae043
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Get the publisher
+        run: |
+          curl -fsSL "$PUBLISHER" -o "$RUNNER_TEMP/publisher.tar.gz"
+          echo "$PUBLISHER_SHA256  $RUNNER_TEMP/publisher.tar.gz" | sha256sum --check
+          tar xzf "$RUNNER_TEMP/publisher.tar.gz" -C "$RUNNER_TEMP" mcp-publisher
+
+      # So that a release only has to change the version in package.json
+      - name: Take the version from package.json
+        run: |
+          jq --arg v "$(jq -r .version package.json)" '.version = $v | .packages[].version = $v' server.json > "$RUNNER_TEMP/server.json"
+          mv "$RUNNER_TEMP/server.json" server.json
+
+      - run: '"$RUNNER_TEMP/mcp-publisher" validate server.json'
+
+      - name: Publish
+        if: github.event_name == 'release'
+        run: |
+          "$RUNNER_TEMP/mcp-publisher" wait-for-npm server.json
+          "$RUNNER_TEMP/mcp-publisher" login github-oidc
+          "$RUNNER_TEMP/mcp-publisher" publish server.json

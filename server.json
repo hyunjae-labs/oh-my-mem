@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.hyunjae-labs/oh-my-mem",
+  "title": "oh-my-mem",
+  "description": "Search past Claude Code, Codex and Antigravity conversations by words and meaning",
+  "websiteUrl": "https://github.com/hyunjae-labs/oh-my-mem#readme",
+  "repository": {
+    "url": "https://github.com/hyunjae-labs/oh-my-mem",
+    "source": "github"
+  },
+  "version": "0.2.4",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "oh-my-mem",
+      "version": "0.2.4",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

@@ -2,6 +2,7 @@
   "name": "oh-my-mem",
   "version": "0.2.4",
   "description": "Memory for Claude Code: notes and facts it writes for later sessions, and search over past conversations",
+  "mcpName": "io.github.hyunjae-labs/oh-my-mem",
   "type": "module",
   "bin": {
     "oh-my-mem": "dist/index.js"
