@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "oh-my-mem",
-      "description": "Long-term memory for Claude Code: writes down what sessions learn, puts the few records that fit beside your messages and Claude's commands, and searches past conversations. The records stay on your computer.",
+      "description": "Helps Claude Code stop repeating the same mistake: writes down what a session learned, brings it back when that work comes up again, and searches past conversations. Notes stay on your computer.",
       "version": "0.2.4",
       "source": "./",
       "author": {
