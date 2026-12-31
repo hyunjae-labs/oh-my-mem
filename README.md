@@ -5,6 +5,10 @@ A new session forgets what went wrong in the last one. oh-my-mem writes it down 
 
 <p align="center"><a href="README.ko.md">한국어</a> · <a href="#install">Install</a> · <a href="docs/GUIDE.md">Guide</a> · <a href="docs/DESIGN.md">How it was tested</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
+<p align="center"><img src="https://raw.githubusercontent.com/hyunjae-labs/oh-my-mem/main/docs/demo/demo.gif" width="830" alt="In session 1 a deploy is refused with E417 and Claude finds out that it has to sync first. oh-my-mem writes a note. In session 2, a new conversation, it hands Claude the note, and Claude syncs before it deploys."></p>
+
+<p align="center"><sub>A real run, cut to the steps that matter. <a href="docs/demo/README.md">How it was recorded, and the runs that went otherwise</a></sub></p>
+
 ## Install
 
 ```bash
@@ -52,7 +56,7 @@ This comes from past sessions of one person, graded by a model, with a test buil
 
 ## What it costs, and what leaves your computer
 
-- **Cost:** no API key and no extra bill. It uses your Claude plan: 4 to 12 short Sonnet calls in 100 commands (about $0.01 each at API prices), about $0.07 for every 12,000 characters of conversation that it reads, and about $0.10 when it finds a lesson. [All calls](docs/GUIDE.md#what-it-costs)
+- **Cost:** no API key and no extra bill. It uses your Claude plan: 4 to 12 short Sonnet calls in 100 commands and about 16 in 100 messages (about $0.01 each at API prices), about $0.07 for every 12,000 characters of conversation that it reads, and about $0.10 when it finds a lesson. [All calls](docs/GUIDE.md#what-it-costs)
 - **Privacy:** notes and the search index are files on your computer. Parts of your conversations and notes go to Claude through your own plan, as your work does anyway. Nothing is sent to the author. OpenRouter is used only if you choose a model there.
 - **Your files:** it never edits your global `CLAUDE.md`, and asks before every line in a project's `CLAUDE.md`. It does add to Claude Code's own memory of a project. [What it may change](docs/GUIDE.md#what-it-may-change)
 

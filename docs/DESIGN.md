@@ -4,6 +4,7 @@
 
 ```
 message ───► notes and facts, by words and by meaning ──► up to 5 lines beside it        no model asked, about 0.7 s
+                                                      └─► a note that facts pushed out: Sonnet, then beside one of the first calls
 tool call ─► notes, by meaning, words and rare clues ───► up to three that may fit: Sonnet says whether something in one of them applies now
                                                                                       └─► that note beside the next call
 search_past ► notes and facts, and passages of all past conversations (words + meaning)  when Claude looks something up
@@ -34,6 +35,13 @@ know what an answer had been given.
   unrelated texts are. The best record must reach a limit; the others must come close to it. On 121 practice questions this
   brought the right note 89 times with 3.1 lines, the words alone 79 times with 4.4; beside real messages it put 2.0 lines
   instead of 4.3.
+- **A note behind facts that repeat the message is asked about.** What is far behind the best record is cut, and the best one can be a fact that only
+  says that the same was asked before. In a recording with 0.2.4 in a new project this cut off the note with the lesson (7.46, above the limit of
+  7.32), and Claude ran into the same error again. On 300 messages of one person it happened 48 times. A reader who did not know which rule had
+  brought a note found 22 of these notes to apply, 12 to have only the same topic and 14 to be about something else, the same share as among
+  the notes that come by themselves (11 of 24). So Sonnet is asked first: it let 22, 10 and 1 of them through. A higher limit (9.5) kept 18, 9 and
+  5 and would have cut the note of the recording again. The answer took 3.2 seconds (median) and comes with the next command that ends, so at
+  the first command of a conversation it can be too late.
 - **The words count more in some scripts.** Korean, Japanese, Chinese and Thai are split into pairs of characters, so a word
   counts several times; in scripts with spaces the words' part is divided by 0.75 to make up for it.
 - **Records of other projects count 0.6.** With 3,800 records of several projects this found the right record for 3 to 6 more
