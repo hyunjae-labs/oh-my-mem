@@ -4,6 +4,7 @@ import atexit
 import os
 import shutil
 import tempfile
+import time
 
 BASE = tempfile.mkdtemp(prefix="omm-test-")
 atexit.register(shutil.rmtree, BASE, True)
@@ -16,3 +17,22 @@ os.environ.update(OMM_HOME=os.path.join(BASE, "home"), CLAUDE_CONFIG_DIR=os.path
 for name in [n for n in os.environ if n.startswith("OMM_") and n not in ("OMM_HOME", "OMM_INDEX")] \
         + ["SCRIBE_WORKER", "SCRIBE_SHARED_DIR", "CLAUDE_CODE_ENTRYPOINT"]:
     os.environ.pop(name, None)
+
+
+class TempDir:
+    """A temp folder for one test. A hook starts programs that outlive it, and one of them can still write
+    here while the folder is removed, so removing is tried again until they are done."""
+    def __init__(self):
+        self.name = tempfile.mkdtemp()
+
+    def cleanup(self, timeout=15):
+        deadline = time.time() + timeout
+        while True:
+            try:
+                return shutil.rmtree(self.name)
+            except OSError:
+                if not os.path.exists(self.name):
+                    return
+                if time.time() > deadline:
+                    raise
+            time.sleep(0.05)

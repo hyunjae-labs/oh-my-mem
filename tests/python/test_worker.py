@@ -5,7 +5,7 @@ subprocesses get a PATH that has python3 but no claude).
 
 python3 -m unittest discover -s tests/python
 """
-import _home  # noqa: F401
+import _home
 import contextlib
 import io
 import json
@@ -15,7 +15,6 @@ import shlex
 import shutil
 import subprocess
 import sys
-import tempfile
 import threading
 import time
 import unittest
@@ -98,7 +97,7 @@ def wait_lock_gone(path, timeout=10.0):
 
 class WorkerBase(unittest.TestCase):
     def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
+        self._tmp = _home.TempDir()
         self.base = Path(self._tmp.name)
         self.project = self.base / "proj"
         self.project.mkdir()
