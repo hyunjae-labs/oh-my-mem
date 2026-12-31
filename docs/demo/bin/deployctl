@@ -1,0 +1,35 @@
+#!/usr/bin/env node
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+const [command, name] = process.argv.slice(2);
+const home = process.env.DEPLOYCTL_HOME || path.join(os.tmpdir(), "deployctl");
+const snapshot = path.join(home, process.cwd().replace(/\W+/g, "_") + ".snapshot");
+const wait = (seconds) => new Promise((done) => setTimeout(done, seconds * 1000));
+
+(async () => {
+  fs.mkdirSync(home, { recursive: true });
+  if (command === "push" && name) {
+    console.log(`packing ${path.basename(process.cwd())}`);
+    await wait(3);
+    console.log(`uploading to ${name}`);
+    await wait(25);
+    if (!fs.existsSync(snapshot)) {
+      console.error("error: push refused (E417)");
+      process.exit(1);
+    }
+    fs.rmSync(snapshot);
+    console.log(`${name} is live`);
+  } else if (command === "sync" && name) {
+    await wait(1);
+    fs.writeFileSync(snapshot, "");
+    console.log(`snapshot of ${name} is up to date`);
+  } else if (command === "explain" && name === "E417") {
+    console.log("E417: the local snapshot of the environment is older than its last release.\n"
+      + "Every release makes it old. Run `deployctl sync <environment>` before each push.");
+  } else {
+    console.log("usage: deployctl push <environment>\n       deployctl sync <environment>\n       deployctl explain <error code>");
+    process.exit(command ? 1 : 0);
+  }
+})();

@@ -3,7 +3,7 @@ scripts/omm.py command line, in temp folders.
 
 python3 -m unittest discover -s tests/python
 """
-import _home  # noqa: F401
+import _home
 import itertools
 import json
 import os
@@ -13,7 +13,6 @@ import shutil
 import sqlite3
 import subprocess
 import sys
-import tempfile
 import time
 import unittest
 from pathlib import Path
@@ -74,7 +73,7 @@ def write_log(path, events):
 
 class Folders(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
+        self.tmp = _home.TempDir()
         base = Path(self.tmp.name)
         self.project, self.shared = base / "proj", base / "shared"
         self.knowledge = self.project / ".oh-my-mem" / "knowledge"
@@ -209,7 +208,7 @@ class TurnCount(unittest.TestCase):
     """When the Stop hook starts the worker."""
 
     def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
+        self._tmp = _home.TempDir()
         self.project, self.shared = Path(self._tmp.name) / "proj", Path(self._tmp.name) / "shared"
         self.project.mkdir()
 

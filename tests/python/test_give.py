@@ -91,6 +91,30 @@ class Given(test_index.Base):
         self.assertTrue(give.pick(self.memory, "is it a good moment to roll out", index.project_key(str(self.project)), (), near))
         self.assertEqual(give.pick(self.memory, "is it a good moment to roll out", "/another", (), near), [])
 
+    def test_a_note_behind_facts_that_repeat_the_message_is_asked_about(self):
+        self.memory.follow_notes(self.dirs)
+        message, note = "is it a good moment to roll out", "%s#staging-window" % os.path.realpath(self.project)
+        near = dict({"fact:%d" % n: give.USUAL + 14 * give.SPREAD for n in range(1, 8)}, **{note: give.USUAL + 6 * give.SPREAD})
+        found, held = give.weigh(self.memory, message, "", (), near)
+        self.assertEqual(([r["kind"] for r in found], held["id"]), (["fact"] * give.LINES, note))
+        self.assertIsNone(give.weigh(self.memory, message, "", (), dict(near, **{note: give.USUAL + 2 * give.SPREAD}))[1])
+        self.assertIsNone(give.weigh(self.memory, message, "", {note}, near)[1])
+        self.assertIsNone(give.weigh(self.memory, message, "", (), {note: near[note]})[1])  # it comes by itself
+
+        started = []
+        with mock.patch.object(give, "meaning", lambda message: near), mock.patch.object(core, "start_detached", started.append):
+            with mock.patch.dict(os.environ, OMM_GATE="0"):
+                give.ask(self.dirs, "nobody", message)
+            self.assertEqual(started, [])
+            with mock.patch.dict(os.environ, OMM_GATE="sonnet", CLAUDE_CODE_ENTRYPOINT="cli"):
+                text = give.ask(self.dirs, "somebody", message)
+                give.ask(self.dirs, "somebody", message)
+        self.assertEqual(len(started), 1)
+        self.assertNotIn("- NOTE", text)
+        with open(started[0][-1], encoding="utf-8") as f:
+            question = json.load(f)
+        self.assertEqual((question["story"].splitlines()[0], question["notes"][0][0], question["sure"]), ("USER ASKED: " + message, note, False))
+
     def test_at_most_five_and_only_close_ones(self):
         self.memory.follow_notes(self.dirs)
         near = {"fact:%d" % n: give.USUAL + (12 - n) * give.SPREAD for n in range(1, 12)}

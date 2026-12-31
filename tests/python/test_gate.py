@@ -3,14 +3,13 @@ import io
 import json
 import os
 import sys
-import tempfile
 import time
 import unittest
 import urllib.error
 from pathlib import Path
 from unittest import mock
 
-import _home  # noqa: F401  (keeps the real ~/.oh-my-mem out of the tests)
+import _home  # (keeps the real ~/.oh-my-mem out of the tests)
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "hooks"))
@@ -22,7 +21,7 @@ FLASH = "google/gemini-3.5-flash-lite"
 
 class GateTest(unittest.TestCase):
     def setUp(self):
-        self.home = tempfile.TemporaryDirectory()
+        self.home = _home.TempDir()
         self.addCleanup(self.home.cleanup)
         env = {k: v for k, v in os.environ.items() if k not in ("OMM_GATE", "OPENROUTER_API_KEY") and not k.startswith("CLAUDE_PLUGIN_OPTION_")}
         self.set_env(dict(env, OMM_HOME=self.home.name))
