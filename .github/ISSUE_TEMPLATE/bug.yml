@@ -1,0 +1,37 @@
+name: Something does not work
+description: An error, a note that is never written, a search that finds nothing
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Issues are public. Please leave out private notes, conversations, paths with your name, and keys. Any language is fine.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can it be made to happen again?
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: "Output of: claude --version, node --version, python3 --version, and the version of oh-my-mem in claude plugin list"
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options: [macOS, Linux, Windows, WSL]
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: The last lines of the .log files in ~/.oh-my-mem or in .oh-my-mem of the project, if there are any. Read them before you paste them.
+      render: text
