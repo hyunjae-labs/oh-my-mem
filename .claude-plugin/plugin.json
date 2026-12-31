@@ -1,0 +1,32 @@
+{
+  "name": "oh-my-mem",
+  "description": "Long-term memory for Claude Code: writes down what sessions learn, puts the few records that fit beside your messages and Claude's commands, and searches past conversations. The records stay on your computer.",
+  "version": "0.2.4",
+  "author": {
+    "name": "hyunjae-labs",
+    "url": "https://github.com/hyunjae-labs"
+  },
+  "homepage": "https://github.com/hyunjae-labs/oh-my-mem",
+  "repository": "https://github.com/hyunjae-labs/oh-my-mem",
+  "license": "MIT",
+  "keywords": ["memory", "notes", "knowledge", "conversation-history", "semantic-search", "hooks", "mcp"],
+  "userConfig": {
+    "gate_model": {
+      "type": "string",
+      "title": "Model that picks notes",
+      "description": "Who decides whether a note is needed while Claude works: sonnet, opus or haiku on your Claude plan, 0 for nobody, or a model at OpenRouter such as google/gemini-3.5-flash-lite (paid there; the last steps of your work are sent to it)",
+      "default": "sonnet"
+    },
+    "openrouter_key_file": {
+      "type": "file",
+      "title": "File with your OpenRouter key",
+      "description": "Only for a model at OpenRouter: a file with a line OPENROUTER_API_KEY=... Leave it empty when that environment variable is set"
+    }
+  },
+  "mcpServers": {
+    "oh-my-mem": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/dist/index.js"]
+    }
+  }
+}

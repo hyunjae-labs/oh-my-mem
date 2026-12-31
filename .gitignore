@@ -1,0 +1,5 @@
+node_modules/
+.installing
+.DS_Store
+__pycache__/
+.oh-my-mem/

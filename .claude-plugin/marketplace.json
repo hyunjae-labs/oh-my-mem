@@ -1,0 +1,19 @@
+{
+  "name": "oh-my-mem",
+  "description": "Long-term memory for Claude Code",
+  "owner": {
+    "name": "hyunjae-labs",
+    "url": "https://github.com/hyunjae-labs"
+  },
+  "plugins": [
+    {
+      "name": "oh-my-mem",
+      "description": "Long-term memory for Claude Code: writes down what sessions learn, puts the few records that fit beside your messages and Claude's commands, and searches past conversations. The records stay on your computer.",
+      "version": "0.2.4",
+      "source": "./",
+      "author": {
+        "name": "hyunjae-labs"
+      }
+    }
+  ]
+}

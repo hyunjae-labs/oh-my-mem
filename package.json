@@ -1,0 +1,53 @@
+{
+  "name": "oh-my-mem",
+  "version": "0.2.4",
+  "description": "Memory for Claude Code: notes and facts it writes for later sessions, and search over past conversations",
+  "type": "module",
+  "bin": {
+    "oh-my-mem": "dist/index.js"
+  },
+  "main": "./dist/index.js",
+  "files": [
+    "dist/",
+    ".claude-plugin/",
+    "hooks/",
+    "scripts/",
+    "skills/",
+    "docs/",
+    "README.ko.md",
+    "CHANGELOG.md",
+    "CHANGELOG.ko.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hyunjae-labs/oh-my-mem.git"
+  },
+  "homepage": "https://github.com/hyunjae-labs/oh-my-mem#readme",
+  "bugs": "https://github.com/hyunjae-labs/oh-my-mem/issues",
+  "keywords": [
+    "claude-code",
+    "claude-code-plugin",
+    "memory",
+    "mcp",
+    "search"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc",
+    "test": "npm run build && vitest run"
+  },
+  "engines": {
+    "node": ">=22.16"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@huggingface/transformers": "^3.8.1",
+    "@modelcontextprotocol/sdk": "^1.27.1",
+    "sqlite-vec": "^0.1.7",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^25.5.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.0"
+  }
+}
