@@ -9,6 +9,14 @@
 
 <p align="center"><sub>실제로 돌린 장면에서 중요한 단계만 남겼습니다. <a href="docs/demo/README.md">찍은 방법과 다르게 나온 장면(영어)</a></sub></p>
 
+## 먼저 내 것부터 세어 보기
+
+```bash
+npx repeat-offender
+```
+
+내 Claude가 지난 대화에서 이미 한 실수를 몇 번이나 또 했는지 세어 [그림 한 장](repeat-offender/README.md)(영어)으로 보여 줍니다. 설치할 것이 없고, 컴퓨터 밖으로 나가는 것도 AI 호출도 없습니다.
+
 ## 설치
 
 ```bash
