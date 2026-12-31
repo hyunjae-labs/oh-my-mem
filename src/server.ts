@@ -48,6 +48,7 @@ export async function startServer(version: string): Promise<void> {
       before: z.string().optional().describe("Same format as after. A date alone does not include that day."),
       limit: z.number().int().positive().max(30).optional().describe("Number of passages, 10 when left out."),
     },
+    { title: "Search past work", readOnlyHint: true, openWorldHint: false },
     async (args): Promise<ToolResult> => text(await searchPast(openTalks(), args))
   );
 
@@ -58,6 +59,7 @@ export async function startServer(version: string): Promise<void> {
       id: z.number().int().positive(),
       around: z.number().int().min(0).max(3).optional(),
     },
+    { title: "Read a past passage", readOnlyHint: true, openWorldHint: false },
     async (args): Promise<ToolResult> => text(readPast(talks(), args))
   );
 
@@ -68,6 +70,7 @@ export async function startServer(version: string): Promise<void> {
       mode: z.enum(["rebuild", "cancel"]).optional().describe("rebuild: read every transcript on disk again and replace those conversations; conversations whose transcript is gone are kept. cancel: stop running index."),
       project: z.string().optional().describe("dir_name of a project, as manage_projects lists it. A folder path (e.g., '/Users/me/my-app') reaches at most its Claude Code project."),
     },
+    { title: "Index conversations", readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     async (args): Promise<ToolResult> => {
       return handleIndex(openTalks(), {
         mode: args.mode,
@@ -84,6 +87,7 @@ export async function startServer(version: string): Promise<void> {
       limit: z.number().int().positive().optional(),
       sort: z.enum(["recent", "oldest"]).optional(),
     },
+    { title: "List past sessions", readOnlyHint: true, openWorldHint: false },
     async (args): Promise<ToolResult> => {
       return handleListSessions(talks(), {
         project: args.project,
@@ -100,6 +104,8 @@ export async function startServer(version: string): Promise<void> {
       action: z.enum(["exclude", "include", "list"]),
       projects: z.array(z.string()).optional().describe("dir_names, as 'list' shows them. A folder path (e.g., '/Users/me/my-app') reaches at most its Claude Code project, not the codex- and agy- ones. Supports batch."),
     },
+    // exclude deletes conversations from the index
+    { title: "Choose indexed projects", readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
     async (args): Promise<ToolResult> => {
       return handleManageProjects(talks(), {
         action: args.action,
@@ -112,6 +118,7 @@ export async function startServer(version: string): Promise<void> {
     "status",
     "Check the health and progress of indexing. Shows indexing status, session counts, database size. Use this to monitor indexing progress after calling index. 'never_run' only means that this server has not started a run: db.total_sessions says how much is indexed.",
     {},
+    { title: "Index status", readOnlyHint: true, openWorldHint: false },
     async (): Promise<ToolResult> => {
       return handleStatus(openTalks());
     }

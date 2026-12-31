@@ -2,6 +2,17 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## [0.2.6] - 2027-01-01
+
+**The search server is listed in the official MCP registry.**
+
+- Its tools now say what they do to your data: four only read, `index` adds to the index, and `manage_projects` can delete conversations from it. Programs that use the server can show this or ask you first.
+- The README says where the search model comes from, and gives examples of what you can ask.
+
+### How to update
+
+`claude plugin marketplace update clauder`, then `claude plugin update oh-my-mem@clauder`, and restart open sessions.
+
 ## [0.2.5] - 2027-01-01
 
 **A lesson no longer stays away because a fact repeats your message.**

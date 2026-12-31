@@ -17,7 +17,7 @@ claude plugin install oh-my-mem --marketplace hyunjae-labs/clauder
 
 Then start a new session and work as usual. There is nothing to write down and nothing to look up.
 
-It needs Claude Code 2.1.292 or later, Python 3.8 or later and Node.js 22.16 or later, on macOS or Linux. In the background it downloads a search model once (about 400 MB). [clauder](https://github.com/hyunjae-labs/clauder) is the author's list of plugins.
+It needs Claude Code 2.1.292 or later, Python 3.8 or later and Node.js 22.16 or later, on macOS or Linux. In the background it downloads a search model once from Hugging Face (about 400 MB). [clauder](https://github.com/hyunjae-labs/clauder) is the author's list of plugins.
 
 <details><summary>Inside a session, or with an older Claude Code</summary>
 
@@ -35,7 +35,11 @@ It needs Claude Code 2.1.292 or later, Python 3.8 or later and Node.js 22.16 or 
 2. **It finds the moment.** With each message, a search on your computer hands Claude up to five lines that fit. After each command it compares what Claude is doing with the steps that each note is about, and for a match Sonnet is asked whether the note really applies now.
 3. **It steps in.** Only then does the note go to Claude, with the result of the next command. That is about 2 notes in 100 commands; the rest of the time it stays quiet.
 
-Ask about anything older, and Claude searches your past conversations too, by words and by meaning, also those with Codex CLI and Antigravity CLI.
+Ask about anything older, and Claude searches your past conversations too, by words and by meaning, also those with Codex CLI and Antigravity CLI. For example:
+
+- "How did we fix the login error last month?"
+- "Why did we decide against Redis for the queue?"
+- "What did I work on last Tuesday?"
 
 ## Claude Code already has a memory. Why this?
 
