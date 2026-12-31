@@ -25,7 +25,7 @@ claude plugin install oh-my-mem --marketplace hyunjae-labs/clauder
 
 새 세션을 열고 평소처럼 일하면 됩니다. 따로 적거나 찾아볼 것은 없습니다.
 
-Claude Code 2.1.292 이상, Python 3.8 이상, Node.js 22.16 이상이 필요하고 macOS와 Linux에서 됩니다. 검색 모델(약 400MB)은 뒤에서 한 번만 내려받습니다. [clauder](https://github.com/hyunjae-labs/clauder)는 만든 사람의 플러그인 모음입니다.
+Claude Code 2.1.292 이상, Python 3.8 이상, Node.js 22.16 이상이 필요하고 macOS와 Linux에서 됩니다. 검색 모델(약 400MB)은 뒤에서 한 번만 Hugging Face에서 내려받습니다. [clauder](https://github.com/hyunjae-labs/clauder)는 만든 사람의 플러그인 모음입니다.
 
 <details><summary>세션 안에서 설치하거나 Claude Code가 더 오래된 버전일 때</summary>
 
@@ -43,7 +43,11 @@ Claude Code 2.1.292 이상, Python 3.8 이상, Node.js 22.16 이상이 필요하
 2. **필요한 순간을 찾습니다.** 메시지마다 내 컴퓨터 안의 검색이 맞는 기록을 다섯 줄까지 Claude에게 줍니다. 명령이 끝날 때마다 Claude가 지금 하는 일과 각 메모가 말하는 일도 견주고, 맞는 것이 있으면 지금 정말 필요한지 Sonnet에게 묻습니다.
 3. **그때만 나섭니다.** 필요하다고 할 때만 메모가 다음 명령의 결과와 함께 Claude에게 갑니다. 명령 100번에 두 번쯤이고, 나머지 시간에는 조용합니다.
 
-더 오래된 일을 물으면 지난 대화도 낱말과 뜻으로 찾습니다. Codex CLI와 Antigravity CLI의 대화도 찾습니다.
+더 오래된 일을 물으면 지난 대화도 낱말과 뜻으로 찾습니다. Codex CLI와 Antigravity CLI의 대화도 찾습니다. 예를 들면 이렇게 묻습니다.
+
+- "지난달 로그인 오류 어떻게 고쳤지?"
+- "큐에 Redis를 안 쓰기로 한 이유가 뭐였지?"
+- "지난주 화요일에 뭐 했지?"
 
 ## Claude Code에 이미 기억 기능이 있는데 왜 필요한가
 

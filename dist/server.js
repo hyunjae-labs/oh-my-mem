@@ -36,15 +36,15 @@ export async function startServer(version) {
         after: z.string().optional().describe("Date (2026-01-31, from midnight UTC) or time with its zone (2026-01-31T09:00:00+09:00)."),
         before: z.string().optional().describe("Same format as after. A date alone does not include that day."),
         limit: z.number().int().positive().max(30).optional().describe("Number of passages, 10 when left out."),
-    }, async (args) => text(await searchPast(openTalks(), args)));
+    }, { title: "Search past work", readOnlyHint: true, openWorldHint: false }, async (args) => text(await searchPast(openTalks(), args)));
     server.tool("read_past", "Read a passage that search_past found, whole and with its session id, project and date. around adds that many passages before and after it.", {
         id: z.number().int().positive(),
         around: z.number().int().min(0).max(3).optional(),
-    }, async (args) => text(readPast(talks(), args)));
+    }, { title: "Read a past passage", readOnlyHint: true, openWorldHint: false }, async (args) => text(readPast(talks(), args)));
     server.tool("index", "Index Claude Code, Codex and Antigravity (agy) sessions for search_past. No params = index all non-excluded projects. Pass 'project' to index a specific project (even if excluded).", {
         mode: z.enum(["rebuild", "cancel"]).optional().describe("rebuild: read every transcript on disk again and replace those conversations; conversations whose transcript is gone are kept. cancel: stop running index."),
         project: z.string().optional().describe("dir_name of a project, as manage_projects lists it. A folder path (e.g., '/Users/me/my-app') reaches at most its Claude Code project."),
-    }, async (args) => {
+    }, { title: "Index conversations", readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }, async (args) => {
         return handleIndex(openTalks(), {
             mode: args.mode,
             project: args.project,
@@ -54,7 +54,7 @@ export async function startServer(version) {
         project: z.string().optional().describe("Folder path of a project (e.g., '/Users/me/my-app'), its dir_name, or a part of either."),
         limit: z.number().int().positive().optional(),
         sort: z.enum(["recent", "oldest"]).optional(),
-    }, async (args) => {
+    }, { title: "List past sessions", readOnlyHint: true, openWorldHint: false }, async (args) => {
         return handleListSessions(talks(), {
             project: args.project,
             limit: args.limit,
@@ -64,13 +64,15 @@ export async function startServer(version) {
     server.tool("manage_projects", "Manage which projects are indexed. All projects are indexed by default (opt-out model). Use 'list' to see all projects and their status. Use 'exclude' to stop indexing a project and delete its conversations from the index; those whose transcript is gone cannot be indexed again. Use 'include' to undo an exclusion.", {
         action: z.enum(["exclude", "include", "list"]),
         projects: z.array(z.string()).optional().describe("dir_names, as 'list' shows them. A folder path (e.g., '/Users/me/my-app') reaches at most its Claude Code project, not the codex- and agy- ones. Supports batch."),
-    }, async (args) => {
+    }, 
+    // exclude deletes conversations from the index
+    { title: "Choose indexed projects", readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false }, async (args) => {
         return handleManageProjects(talks(), {
             action: args.action,
             projects: args.projects,
         });
     });
-    server.tool("status", "Check the health and progress of indexing. Shows indexing status, session counts, database size. Use this to monitor indexing progress after calling index. 'never_run' only means that this server has not started a run: db.total_sessions says how much is indexed.", {}, async () => {
+    server.tool("status", "Check the health and progress of indexing. Shows indexing status, session counts, database size. Use this to monitor indexing progress after calling index. 'never_run' only means that this server has not started a run: db.total_sessions says how much is indexed.", {}, { title: "Index status", readOnlyHint: true, openWorldHint: false }, async () => {
         return handleStatus(openTalks());
     });
     const transport = new StdioServerTransport();
