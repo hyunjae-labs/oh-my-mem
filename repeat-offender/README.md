@@ -1,5 +1,7 @@
 # repeat-offender
 
+[한국어](https://github.com/hyunjae-labs/oh-my-mem/blob/main/repeat-offender/README.ko.md)
+
 **How many times did your Claude make the same mistake again?**
 
 ```

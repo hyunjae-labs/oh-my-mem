@@ -15,7 +15,7 @@
 npx repeat-offender
 ```
 
-내 Claude가 지난 대화에서 이미 한 실수를 몇 번이나 또 했는지 세어 [그림 한 장](repeat-offender/README.md)(영어)으로 보여 줍니다. 설치할 것이 없고, 컴퓨터 밖으로 나가는 것도 AI 호출도 없습니다.
+내 Claude가 지난 대화에서 이미 한 실수를 몇 번이나 또 했는지 세어 [그림 한 장](repeat-offender/README.ko.md)으로 보여 줍니다. 설치할 것이 없고, 컴퓨터 밖으로 나가는 것도 AI 호출도 없습니다.
 
 ## 설치
 
