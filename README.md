@@ -9,14 +9,6 @@ A new session forgets what went wrong in the last one. oh-my-mem writes it down 
 
 <p align="center"><sub>A real run, cut to the steps that matter. <a href="docs/demo/README.md">How it was recorded, and the runs that went otherwise</a></sub></p>
 
-## First, count yours
-
-```bash
-npx repeat-offender
-```
-
-It counts how many times your Claude made a mistake that it had already made in an earlier conversation, and draws [a picture of it](repeat-offender/README.md). Nothing to install, nothing leaves your computer, no AI call.
-
 ## Install
 
 ```bash
@@ -78,6 +70,8 @@ This comes from past sessions of one person, graded by a model, with a test buil
 ## More
 
 [Guide](docs/GUIDE.md): settings, correcting and deleting notes, sharing them with a team, coming from [scribe](https://github.com/hyunjae-labs/scribe) and [lore](https://github.com/hyunjae-labs/lore) · [What is stored where](docs/DATA.md) · [Contributing](CONTRIBUTING.md)
+
+Also here: `npx repeat-offender` [counts how often Claude repeated a mistake](repeat-offender/README.md) in your past conversations. It works without the plugin.
 
 Did a note come for nothing, or not come when you needed it? [Tell me](https://github.com/hyunjae-labs/oh-my-mem/issues/new?template=note.yml). That is the part that needs other people's work to get better.
 
