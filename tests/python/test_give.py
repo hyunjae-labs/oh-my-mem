@@ -91,6 +91,14 @@ class Given(test_index.Base):
         self.assertTrue(give.pick(self.memory, "is it a good moment to roll out", index.project_key(str(self.project)), (), near))
         self.assertEqual(give.pick(self.memory, "is it a good moment to roll out", "/another", (), near), [])
 
+    def test_facts_that_repeat_the_message_do_not_hide_the_note(self):
+        self.memory.follow_notes(self.dirs)
+        message, note = "is it a good moment to roll out", "%s#staging-window" % os.path.realpath(self.project)
+        near = dict({"fact:%d" % n: give.USUAL + 14 * give.SPREAD for n in range(1, 8)}, **{note: give.USUAL + 6 * give.SPREAD})
+        found = [r["id"] for r in give.pick(self.memory, message, "", (), near)]
+        self.assertEqual((len(found), found[-1]), (give.LINES, note))
+        self.assertNotIn(note, [r["id"] for r in give.pick(self.memory, message, "", (), dict(near, **{note: give.USUAL + 2 * give.SPREAD}))])
+
     def test_at_most_five_and_only_close_ones(self):
         self.memory.follow_notes(self.dirs)
         near = {"fact:%d" % n: give.USUAL + (12 - n) * give.SPREAD for n in range(1, 12)}

@@ -189,7 +189,13 @@ def pick(memory, message, here, told=(), near=None):
                 scores[n] *= index.OTHER_PROJECT
     close = memory.best(scores, LINES, here, told)
     floor, behind = (FLOOR, BEHIND) if near else (FLOOR_WORDS, BEHIND_WORDS)
-    return [r for r in close if r["score"] >= max(floor, close[0]["score"] - behind)]
+    found = [r for r in close if r["score"] >= max(floor, close[0]["score"] - behind)]
+    if not any(r["kind"] == "note" for r in found):
+        # A fact that repeats the message ("on Monday the user asked for this") sets the mark so high that the
+        # note with the lesson from it stays away
+        note = [r for r in memory.best(scores, 1, here, told, "note") if r["score"] >= floor]
+        found = found[:LINES - len(note)] + note
+    return found
 
 
 def ask(dirs, session_id, prompt):
