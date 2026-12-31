@@ -4,13 +4,12 @@ import math
 import os
 import shutil
 import subprocess
-import tempfile
 import time
 import unittest
 from pathlib import Path
 from unittest import mock
 
-import _home  # noqa: F401
+import _home
 import sys
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -22,7 +21,7 @@ import _omm_index as index  # noqa: E402
 
 class Base(unittest.TestCase):
     def setUp(self):
-        tmp = tempfile.TemporaryDirectory()
+        tmp = _home.TempDir()
         self.addCleanup(tmp.cleanup)
         self.base = Path(os.path.realpath(tmp.name))
         self.project = self.base / "proj"
