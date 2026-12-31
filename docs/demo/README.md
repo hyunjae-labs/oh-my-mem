@@ -20,7 +20,9 @@ the tests are left out, waiting is shortened, and the note is drawn: Claude Code
 | 0.2.4 | another trap, in the project's own code | needed no note: Claude read the code first | the same |
 | 0.2.4 | this one | the note was there but came too late, the deploy was refused again | refused at first |
 | 0.2.5, before its release | this one | the note came with the message, Claude synced first | Claude read the deploy tool first and synced |
+| 0.2.5 as released | this one, with the memory of the second row | the note came with the result of the first command, 6 seconds before the deploy, Claude synced first | not run |
 
-So the note does not always come in time, and Claude does not always need it. The second row led to the change in 0.2.5; the third did not need that change.
+So the note does not always come in time, and Claude does not always need it. The second row led to the change in 0.2.5; the third did not need that change, the fourth did.
+In the fourth row a session that deploys with its very first command would still have got the note too late.
 Claude Code's own memory was turned off, and the plugin's search tool and, in the third row, its skills were not available. In the third row the first session was started
 twice, because the first try stopped at a permission question.
