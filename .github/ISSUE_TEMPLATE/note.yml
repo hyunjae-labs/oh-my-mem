@@ -1,0 +1,36 @@
+name: The wrong note came, or the right one did not
+description: This is the hardest part to get right, and it was only measured on one person's work
+labels: [note quality]
+body:
+  - type: markdown
+    attributes:
+      value: Issues are public. Describe the note and the work in your own words if the original is private. Any language is fine.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What happened?
+      options:
+        - A note came that had nothing to do with the step
+        - A note came that was about the topic, but not needed
+        - A note that was needed did not come
+        - A note came too late
+        - A note said something wrong
+    validations:
+      required: true
+  - type: textarea
+    id: step
+    attributes:
+      label: What was Claude doing?
+      placeholder: It was about to run a database migration.
+    validations:
+      required: true
+  - type: textarea
+    id: note
+    attributes:
+      label: What did the note say, or what should it have said?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of oh-my-mem, and gate_model if you changed it

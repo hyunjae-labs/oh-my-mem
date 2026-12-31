@@ -1,7 +1,7 @@
 {
   "name": "oh-my-mem",
   "version": "0.2.4",
-  "description": "Memory for Claude Code: notes and facts it writes for later sessions, and search over past conversations",
+  "description": "Helps Claude Code stop repeating the same mistake: writes down what a session learned, brings it back when that work comes up again, and searches past conversations. Notes stay on your computer.",
   "mcpName": "io.github.hyunjae-labs/oh-my-mem",
   "type": "module",
   "bin": {
@@ -15,6 +15,7 @@
     "scripts/",
     "skills/",
     "docs/",
+    "!docs/demo/",
     "README.ko.md",
     "CHANGELOG.md",
     "CHANGELOG.ko.md"
@@ -28,9 +29,13 @@
   "keywords": [
     "claude-code",
     "claude-code-plugin",
+    "claude-code-hooks",
+    "agent-memory",
+    "long-term-memory",
+    "context-engineering",
     "memory",
     "mcp",
-    "search"
+    "semantic-search"
   ],
   "scripts": {
     "build": "rm -rf dist && tsc",
