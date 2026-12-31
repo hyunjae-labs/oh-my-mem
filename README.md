@@ -5,6 +5,10 @@ A new session forgets what went wrong in the last one. oh-my-mem writes it down 
 
 <p align="center"><a href="README.ko.md">한국어</a> · <a href="#install">Install</a> · <a href="docs/GUIDE.md">Guide</a> · <a href="docs/DESIGN.md">How it was tested</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
+<p align="center"><img src="https://raw.githubusercontent.com/hyunjae-labs/oh-my-mem/main/docs/demo/demo.gif" width="830" alt="In session 1 a deploy is refused with E417 and Claude finds out that it has to sync first. oh-my-mem writes a note. In session 2, a new conversation, it hands Claude the note, and Claude syncs before it deploys."></p>
+
+<p align="center"><sub>A real run, cut to the steps that matter. <a href="docs/demo/README.md">How it was recorded, and the runs that went otherwise</a></sub></p>
+
 ## Install
 
 ```bash

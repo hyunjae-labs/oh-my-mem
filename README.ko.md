@@ -5,6 +5,10 @@
 
 <p align="center"><a href="README.md">English</a> · <a href="#설치">설치</a> · <a href="docs/GUIDE.ko.md">사용 안내</a> · <a href="docs/DESIGN.md">시험한 방법(영어)</a> · <a href="CHANGELOG.ko.md">변경 기록</a></p>
 
+<p align="center"><img src="https://raw.githubusercontent.com/hyunjae-labs/oh-my-mem/main/docs/demo/demo.gif" width="830" alt="세션 1에서 배포가 E417로 거절되고, Claude는 먼저 동기화해야 한다는 것을 알아냅니다. oh-my-mem이 메모를 적습니다. 새 대화인 세션 2에서 그 메모를 받은 Claude는 동기화부터 하고 배포합니다."></p>
+
+<p align="center"><sub>실제로 돌린 장면에서 중요한 단계만 남겼습니다. <a href="docs/demo/README.md">찍은 방법과 다르게 나온 장면(영어)</a></sub></p>
+
 ## 설치
 
 ```bash
