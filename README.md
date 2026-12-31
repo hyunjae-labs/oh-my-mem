@@ -52,7 +52,7 @@ This comes from past sessions of one person, graded by a model, with a test buil
 
 ## What it costs, and what leaves your computer
 
-- **Cost:** no API key and no extra bill. It uses your Claude plan: 4 to 12 short Sonnet calls in 100 commands (about $0.01 each at API prices), about $0.07 for every 12,000 characters of conversation that it reads, and about $0.10 when it finds a lesson. [All calls](docs/GUIDE.md#what-it-costs)
+- **Cost:** no API key and no extra bill. It uses your Claude plan: 4 to 12 short Sonnet calls in 100 commands and about 16 in 100 messages (about $0.01 each at API prices), about $0.07 for every 12,000 characters of conversation that it reads, and about $0.10 when it finds a lesson. [All calls](docs/GUIDE.md#what-it-costs)
 - **Privacy:** notes and the search index are files on your computer. Parts of your conversations and notes go to Claude through your own plan, as your work does anyway. Nothing is sent to the author. OpenRouter is used only if you choose a model there.
 - **Your files:** it never edits your global `CLAUDE.md`, and asks before every line in a project's `CLAUDE.md`. It does add to Claude Code's own memory of a project. [What it may change](docs/GUIDE.md#what-it-may-change)
 

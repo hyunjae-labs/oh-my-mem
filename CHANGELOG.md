@@ -2,6 +2,17 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## [0.2.5] - 2027-01-01
+
+**A lesson no longer stays away because a fact repeats your message.**
+
+- In a new project, "the user asked to deploy to staging" was kept as a fact. At the next such message it fitted so well that the note with the lesson, which fitted too, was cut off, and Claude ran into the same error again. Now Sonnet looks at such a note in the background, and when it applies it comes with the result of one of the first commands.
+- That is about 16 more short questions in 100 messages, at most one for each note in a conversation. None with `gate_model` `0`, and none in headless runs.
+
+### How to update
+
+`claude plugin marketplace update clauder`, then `claude plugin update oh-my-mem@clauder`, and restart open sessions.
+
 ## [0.2.4] - 2027-01-01
 
 **First public version.**

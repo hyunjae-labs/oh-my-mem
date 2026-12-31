@@ -30,7 +30,7 @@ Claude is only called in the background, through your own plan (`claude -p`, wit
 | Deciding about notes | when a lesson was found | about $0.10 |
 | Search words for notes | once per six new or taken-over notes, up to 30 notes at a time | about $0.05 |
 | Comparing notes that are close | once per five pairs and once before merges; 647 notes had 138 pairs, later runs only look at new notes | about $0.03 |
-| Deciding whether a note is needed | 4 to 12 times in 100 tool calls | about $0.01 |
+| Deciding whether a note is needed | 4 to 12 times in 100 tool calls, and at about 16 of 100 messages | about $0.01 |
 
 ## What it may change
 

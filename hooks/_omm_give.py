@@ -171,8 +171,15 @@ def meaning(message):
 
 def pick(memory, message, here, told=(), near=None):
     """The records to hand over with a message; [] when none is close enough. ``near``: see meaning()."""
+    return weigh(memory, message, here, told, near)[0]
+
+
+def weigh(memory, message, here, told=(), near=None):
+    """(what pick() gives, a note that reached the limit and was still cut off, or None). A fact that repeats
+    the message ("the user asked for this on Monday") can set the mark so high that the note with the
+    lesson from it stays away. Half of these notes are not needed, so ask() has a model look first."""
     if is_plain(message):
-        return []
+        return [], None
     words = index.words(message[:index.MAX_QUERY])
     paired = 2 * sum(index.is_pair(w) for w in words) > len(words)
     share = 1 / (1 if paired else SPACED) / max(SHORT, len(set(words))) ** LENGTH
@@ -190,12 +197,9 @@ def pick(memory, message, here, told=(), near=None):
     close = memory.best(scores, LINES, here, told)
     floor, behind = (FLOOR, BEHIND) if near else (FLOOR_WORDS, BEHIND_WORDS)
     found = [r for r in close if r["score"] >= max(floor, close[0]["score"] - behind)]
-    if not any(r["kind"] == "note" for r in found):
-        # A fact that repeats the message ("on Monday the user asked for this") sets the mark so high that the
-        # note with the lesson from it stays away
-        note = [r for r in memory.best(scores, 1, here, told, "note") if r["score"] >= floor]
-        found = found[:LINES - len(note)] + note
-    return found
+    if any(r["kind"] == "note" for r in found):
+        return found, None
+    return found, next((r for r in memory.best(scores, 1, here, told, "note") if r["score"] >= floor), None)
 
 
 def ask(dirs, session_id, prompt):
@@ -211,12 +215,26 @@ def ask(dirs, session_id, prompt):
             memory.follow_notes(dirs)
         except Exception:  # another process writes: the index is only a little old then
             memory.db.rollback()
-        found = pick(memory, message, index.project_key(dirs.project), session.was_told(memory), near)
+        found, held = weigh(memory, message, index.project_key(dirs.project), session.was_told(memory), near)
+    if held:
+        _ask_about(session, message, held)
     if not found:
         return ""
     session.tell(found)
     session.save()
     return FIT + lines(found, dirs)
+
+
+def _ask_about(session, message, note):
+    """Let the model that decides about notes look at this one in the background. When it applies, it comes
+    beside one of the first tool calls (_omm_watch.step). Once in a conversation for each note."""
+    import _omm_gate as gate
+    import _omm_watch as watch
+    held = session.data.setdefault("held", {})
+    if gate.wanted() and held.get(note["id"]) != note["hash"]:
+        held[note["id"]] = note["hash"]
+        gate.start(session, "USER ASKED: %s\n\nLAST STEPS:\n(none yet)" % " ".join(message.split())[:600],
+                   [(note["id"], "%s → %s" % (note["desc"][:260], watch.beginning(note)))])
 
 
 def prune():
