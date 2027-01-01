@@ -86,9 +86,6 @@ echo '{"gate_model": "opus"}' | claude plugin configure oh-my-mem@clauder --valu
 | `sonnet` | the default, on your Claude plan |
 | `opus` | brings more notes that fit, for twice the usage |
 | `0` | nobody: clear matches come at once, unclear ones do not come |
-| `maker/model` | a model at [OpenRouter](https://openrouter.ai), such as `google/gemini-3.5-flash-lite`. It costs money there and spares your plan. The key goes into the option `openrouter_key`, which Claude Code keeps with its own credentials |
-
-A model at OpenRouter gets the beginning of your last message, the last steps with their commands, and the beginnings of up to three notes. Keys, passwords, e-mail addresses and long numbers are removed first, and every request asks for a provider that stores nothing and does not train on it. Google may still keep what its abuse check flags for up to 90 days. When the model does not answer, Sonnet decides for the next ten minutes, and Claude tells you once a day.
 
 The rest are environment variables, for example in the `env` part of `~/.claude/settings.json`:
 

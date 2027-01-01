@@ -71,8 +71,7 @@ know what an answer had been given.
   | with Sonnet for the unclear cases | 314 | 188 | 4 |
   | with Opus for the unclear cases | 357 | 222 | 6 |
 
-  Sonnet is the default. Opus finds more, for twice the usage. The option `gate_model` also takes a model at OpenRouter; none of
-  those was measured. Haiku let 61% of the candidates through. A reranker on this computer (Qwen3-Reranker 0.6B) was no better than the clues alone,
+  Sonnet is the default. Opus finds more, for twice the usage. Haiku let 61% of the candidates through. A reranker on this computer (Qwen3-Reranker 0.6B) was no better than the clues alone,
   and an embedding model six times as large (Qwen3-Embedding 0.6B) sorted the pairs no better.
 - **One question before every note.** Of the notes above that were not needed two thirds had come at once: they had the topic of the
   step but nothing for it, which the three signs cannot tell. Now Sonnet gets every match first, with 700 characters of each note, and
