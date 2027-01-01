@@ -55,7 +55,7 @@ class Count(Base):
         groups = habits.kinds(habits.failures())
         self.assertEqual([len(g) for g in groups], [3])
         text = habits.describe(groups)
-        self.assertIn("KIND 1: 3 conversations, 3 times", text)
+        self.assertIn("KIND 1: 3 conversations, 3 times, last 1 days ago", text)
         self.assertIn("ERROR: (eval):1: defining function based on alias `gs'", text)
         self.assertIn("WORKED: show() { git status; }", text)
 
