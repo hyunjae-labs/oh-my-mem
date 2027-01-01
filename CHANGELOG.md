@@ -8,7 +8,7 @@
 
 - Until now a note came with the result of a command, so the first try could still go wrong. Now a command, an edit or a new file that may change something is held once when Sonnet says that it must not run as it stands because of a note. Claude reads the note, then changes the call or sends it again, and it runs.
 - When Sonnet says no, fails or needs more than 8 seconds, the call runs as before. `OMM_HOLD=0` turns this off.
-- In 900 past calls none had to be held, 36 waited for Sonnet for some seconds, and Claude would have read 0.03% more.
+- In 900 past calls none was held, 36 waited for Sonnet for some seconds, and Claude would have read 0.03% more. In 2,764 past calls, 11 mistakes could clearly have been prevented by a note that existed then; this held 1 of them. For most of the others the search did not find the note.
 
 ## [0.2.7] - 2027-01-01
 
