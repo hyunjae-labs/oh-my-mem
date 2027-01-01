@@ -2,11 +2,11 @@
 
 [한국어](CHANGELOG.ko.md)
 
-## Unreleased
+## [0.2.7] - 2027-01-01
 
-**The OpenRouter key has its own setting.**
+**The OpenRouter key goes into the plugin's option.**
 
-- It goes into the option `openrouter_key`, which Claude Code keeps with its own credentials. The environment variable `OPENROUTER_API_KEY` and the option `openrouter_key_file` are no longer read. This only matters if you chose a model at OpenRouter.
+- This only matters if you chose a model at OpenRouter in `gate_model`. Enter your key in the option `openrouter_key`: Claude Code keeps it with its own credentials. The environment variable `OPENROUTER_API_KEY` and the option `openrouter_key_file` are no longer read. Until the key is there, Sonnet decides on your Claude plan, and Claude tells you once a day.
 - The plugin names its website, privacy page and terms, for its listing in Anthropic's directory.
 
 ## [0.2.6] - 2027-01-01
