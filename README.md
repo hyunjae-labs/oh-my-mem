@@ -52,9 +52,9 @@ Questions that work:
 
 ## Does it help?
 
-On [LongMemEval-S](https://github.com/xiaowu0162/LongMemEval), a public test of long-term memory, oh-my-mem scored **94 out of 100**. Plain word search scored 82.
+**A third as many wrong answers as plain word search:** 6 in 100 instead of 18.
 
-Given only a third as much memory to read, oh-my-mem still scored **91**. Plain word search fell to 71.
+That is on [LongMemEval-S](https://github.com/xiaowu0162/LongMemEval), a public test that asks about things said in past conversations. oh-my-mem scored 94 out of 100, plain word search 82.
 
 <sub>99 questions not used before, measured with the 0.1.0 prototype and graded by a model. <a href="docs/DESIGN.md#results">Full table and all other measurements</a></sub>
 
