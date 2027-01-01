@@ -26,6 +26,7 @@ import _omm_core as core
 DAYS = 45           # of past conversations
 SESSIONS = 3        # a failure counts when it happened in so many conversations, ...
 DATES = 2           # ... on so many days
+STILL = 14          # ... and the last time in so many days: tools and rules change
 GROUPS = 60         # kinds of failures that the model reads
 LINES, LONGEST = 5, 180
 EVERY = 3           # days: a new cause can come back ten times in a week
@@ -204,7 +205,7 @@ def kinds(found, now=None):
         for f in group:
             last[f.session] = max(f.at, last.get(f.session, 0))
         return sum(.5 ** ((now - at) / 86400 / HALF) for at in last.values())
-    some = [g for g in groups.values() if len({f.session for f in g}) >= SESSIONS and len({time.strftime("%Y-%m-%d", time.localtime(f.at)) for f in g}) >= DATES]
+    some = [g for g in groups.values() if now - max(f.at for f in g) < STILL * 86400 and len({f.session for f in g}) >= SESSIONS and len({time.strftime("%Y-%m-%d", time.localtime(f.at)) for f in g}) >= DATES]
     some = [g for g in some if not _is_there_now(g[0].error)]
     return sorted(some, key=weight, reverse=True)[:GROUPS]
 

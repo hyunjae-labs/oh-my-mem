@@ -101,7 +101,9 @@ class Count(Base):
         for n in range(3):
             self.talk("new%d" % n, [("Bash", {"command": "foo"}, "zsh:1: command not found: foo", True)], n + 1)
         for n in range(4):
-            self.talk("old%d" % n, [("Bash", {"command": "bar"}, "zsh:1: command not found: bar", True)], n + 30)
+            self.talk("old%d" % n, [("Bash", {"command": "bar"}, "zsh:1: command not found: bar", True)], n + 10)
+        for n in range(5):
+            self.talk("gone%d" % n, [("Bash", {"command": "baz"}, "zsh:1: command not found: baz", True)], n + 15)
         self.assertEqual(["foo" in g[0].kind for g in habits.kinds(habits.failures())], [True, False])
 
     def test_secrets_stay_away(self):
