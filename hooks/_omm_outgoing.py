@@ -14,7 +14,7 @@ SECRETS = (
     (r"://[^\s/@]+@", "://" + GONE + "@"),
     (r"(?i)(\b(?:proxy-)?authorization[\"']?\s*[:=]\s*[\"']?|\b(?:set-)?cookie:\s*)[^\"'\n]+", r"\1" + GONE),
     (r"(?i)\b(bearer|basic)\s+[\w.~+/=-]{8,}", r"\1 " + GONE),
-    # curl -u name:password, curl -b name=value
+    # -u name:password, -b name=value
     (r"(\s(?:-u|--user)[ =]?)(?:(?=[\"'][^\s:]*:)(?:%s)|[^\s\"':]+:\S+)" % _QUOTED, r"\1" + GONE),
     (r"(\s(?:-b|--cookie)[ =]?)[\"']?[\w.-]+=[^\"'\n]+[\"']?", r"\1" + GONE),
     # programs that take a password as -p, -P or -a

@@ -54,18 +54,18 @@ class GateTest(unittest.TestCase):
             self.assertFalse(gate.wanted(), nobody)
 
     def test_a_claude_model_never_goes_to_openrouter(self):
-        self.set_env({"CLAUDE_PLUGIN_OPTION_GATE_MODEL": "opus", "OPENROUTER_API_KEY": "k", "OMM_HOME": self.home.name})
+        self.set_env({"CLAUDE_PLUGIN_OPTION_GATE_MODEL": "opus", "CLAUDE_PLUGIN_OPTION_OPENROUTER_KEY": "k", "OMM_HOME": self.home.name})
         self.decide()
         self.assertEqual((self.claude, self.sent), (["opus"], []))
 
     def test_every_request_asks_for_no_storage_and_no_training(self):
-        os.environ.update(CLAUDE_PLUGIN_OPTION_GATE_MODEL=FLASH, OPENROUTER_API_KEY="k")
+        os.environ.update(CLAUDE_PLUGIN_OPTION_GATE_MODEL=FLASH, CLAUDE_PLUGIN_OPTION_OPENROUTER_KEY="k")
         self.assertEqual(self.decide(), '{"fit": [0, 2]}')
         [(who, body)] = self.sent
         self.assertEqual((who, body["model"], body["provider"], self.claude), ("Bearer k", FLASH, {"zdr": True, "data_collection": "deny"}, []))
 
     def test_secrets_stay_here(self):
-        os.environ.update(CLAUDE_PLUGIN_OPTION_GATE_MODEL=FLASH, OPENROUTER_API_KEY="k")
+        os.environ.update(CLAUDE_PLUGIN_OPTION_GATE_MODEL=FLASH, CLAUDE_PLUGIN_OPTION_OPENROUTER_KEY="k")
         self.decide("password: hunter2hunter | deploy to staging")
         self.assertEqual(self.sent[0][1]["messages"][1]["content"].count("hunter"), 0)
         jwt = "eyJhbGciOiJIUzI1NiJ9." + "eyJzdWIiOiIxMjM0In0." + "SflKxwRJSMeKKF2QT4"
@@ -99,15 +99,13 @@ class GateTest(unittest.TestCase):
             outgoing.clean(text)
         self.assertLess(time.time() - start, 5)
 
-    def test_the_key_from_a_file(self):
-        env = Path(self.home.name, "keys.env")
-        env.write_text("OTHER=1\nexport OPENROUTER_API_KEY=\"from-file\"\n")
-        os.environ.update(CLAUDE_PLUGIN_OPTION_GATE_MODEL=FLASH, CLAUDE_PLUGIN_OPTION_OPENROUTER_KEY_FILE=str(env))
+    def test_the_key_is_only_taken_from_the_option(self):
+        os.environ.update(CLAUDE_PLUGIN_OPTION_GATE_MODEL=FLASH, OPENROUTER_API_KEY="k")
         self.decide()
-        self.assertEqual(self.sent[0][0], "Bearer from-file")
+        self.assertEqual(self.sent, [])
 
     def test_sonnet_stands_in_and_the_user_hears_of_it_once_a_day(self):
-        os.environ.update(CLAUDE_PLUGIN_OPTION_GATE_MODEL=FLASH, OPENROUTER_API_KEY="k")
+        os.environ.update(CLAUDE_PLUGIN_OPTION_GATE_MODEL=FLASH, CLAUDE_PLUGIN_OPTION_OPENROUTER_KEY="k")
         broken = urllib.error.HTTPError(gate.OPENROUTER, 402, "Payment Required", {}, None)
         self.assertEqual(self.decide(reply=broken), '{"fit": [2]}')
         self.assertEqual(self.decide(), '{"fit": [2]}')  # not asked again so soon
@@ -121,15 +119,15 @@ class GateTest(unittest.TestCase):
     def test_no_key_or_no_number_is_a_failure_too(self):
         os.environ["CLAUDE_PLUGIN_OPTION_GATE_MODEL"] = FLASH
         self.assertEqual(self.decide(), '{"fit": [2]}')
-        self.assertEqual((self.sent, gate.trouble()["why"]), ([], "no OPENROUTER_API_KEY"))
+        self.assertEqual((self.sent, gate.trouble()["why"]), ([], "no OpenRouter key"))
         gate._forget_trouble()
         gate._forget_trouble()  # two processes can get here
-        os.environ["OPENROUTER_API_KEY"] = "k"
+        os.environ["CLAUDE_PLUGIN_OPTION_OPENROUTER_KEY"] = "k"
         self.assertEqual(self.decide(reply="I cannot say"), '{"fit": [2]}')
         self.assertEqual(gate.trouble()["why"], "no numbers in its answer")
 
     def test_a_failure_never_shows_the_key(self):
-        os.environ.update(CLAUDE_PLUGIN_OPTION_GATE_MODEL=FLASH, OPENROUTER_API_KEY="sk-or-key\n")
+        os.environ.update(CLAUDE_PLUGIN_OPTION_GATE_MODEL=FLASH, CLAUDE_PLUGIN_OPTION_OPENROUTER_KEY="sk-or-key\n")
         self.decide()
         self.assertEqual(self.sent[0][0], "Bearer sk-or-key")
         self.decide(reply=ValueError("Invalid header value b'Bearer sk-or-key'"))

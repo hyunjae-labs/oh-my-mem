@@ -2,6 +2,13 @@
 
 [English](CHANGELOG.md)
 
+## 출시 전
+
+**OpenRouter 키를 넣는 설정 칸이 생겼습니다.**
+
+- 설정 칸 `openrouter_key`에 넣으면 Claude Code가 자기 로그인 정보와 함께 보관합니다. 환경 변수 `OPENROUTER_API_KEY`와 설정 칸 `openrouter_key_file`은 더 읽지 않습니다. OpenRouter 모델을 고른 경우에만 해당합니다.
+- Anthropic 목록에 올릴 때 쓸 웹사이트, 개인정보 안내, 약관 주소를 플러그인에 적었습니다.
+
 ## [0.2.6] - 2027-01-01
 
 **검색 서버를 MCP 공식 목록에 올립니다.**
