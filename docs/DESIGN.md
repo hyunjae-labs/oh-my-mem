@@ -94,18 +94,22 @@ know what an answer had been given.
   The 104 were used for earlier comparisons too. With 650 notes instead of 390 more notes match: in 902 recent calls there
   were 11.5 questions in 100, by the old rule 23.8. All of this is the work of one person.
 - **Before the call, not with its result.** What a hook adds to a call is read with the result, when the mistake has been made; only a refused call is
-  read before (Claude Code 2.1.358). Of 20 needed notes in the 104 moments 11 had come too late. So before a call that may change something the model's answer is waited for,
-  and a yes refuses the call once. On 12 made-up tasks, each with a trap in a small tool and a note about it among 820 real ones, run once each with Sonnet 5.6:
+  read before (Claude Code 2.1.358). So before a call that may change something the model's answer is waited for, and the call is refused once when it must not run
+  as it stands. On 12 made-up tasks, each with a trap in a small tool and a note about it among 820 real ones, run twice each with Sonnet 5.6:
 
   | | fell into the trap | done as the note says |
   | :- | :- | :- |
-  | the note beside a later call | 6 of 12 | 9 |
-  | the call held once | 0 of 12 | 12 |
+  | the note beside a later call | 13 of 24 | 16 |
+  | the call held | 0 of 24 | 24 |
 
-  Of the 11 late notes 10 would now come first. In 900 past calls of nine sessions of one person 33 waited (median 4.9 seconds, longest 7.8) and 10 were held: for 6 the note changed or
-  confirmed the step, for 4 it had only the same topic. A held call costs one more request: 2.1% more text read (nearly all from the cache) and 2.7% more
-  written over these calls. The first limits, 2,000 characters for a call and 6 seconds, missed 5 of the 11. After these counts one fault was mended: a yes to the second or third note of a question did not
-  hold the call (3 of the 33 waits), so a few more are held now than measured.
+- **A call that already follows the note is not held.** A held call costs a whole request more, which reads the conversation again. At first every note that
+  applied held its call: 13 of 900 past calls from nine sessions of one person, 2.6% more text read, and a reader found one of the 13 calls to lack something. Now the
+  model sees the whole call and tells "must not run as it stands" from "can come with the result". Then none of the 900 was held, and the made-up traps were still
+  caught. 36 calls waited (median 4.5 seconds, longest 6.4). 20 notes came instead of 15, which is 0.03% more text read. Of 11 notes that had come too late in
+  past sessions 9 were about calls that followed them anyway; none of the 11 holds its call now, and one of those calls did lack what its note asks for.
+- **Asked again before a change.** A note that was refused beside a harmless call (`dbctl pending`) was not asked about for 40 calls, and the next call (`dbctl migrate`) ran into its trap, twice in 24 tasks. So a
+  clear match is asked about again when the call may change something; in the 900 calls that was one question more.
+- **Low effort for a call that waits.** On 500 calls it held one call and medium none, and the median wait was 4.0 seconds instead of 5.3.
 - **What to do instead.** Notes that only forbid and notes that name the alternative made no difference that a test with 12 tasks could show (Gemini 4 Neon), and 37 of 40 notes name it anyway.
 - **Few copies, so a light tidy-up.** The check at writing compares by shared words, and the same lesson in other words gets through. Of 647
   notes of three months Gemini found 12 pairs that say the same, reading the 308 pairs closest in meaning or words; 2 of them were in
