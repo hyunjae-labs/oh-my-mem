@@ -86,7 +86,7 @@ echo '{"gate_model": "opus"}' | claude plugin configure oh-my-mem@clauder --valu
 | `sonnet` | 기본값. 내 Claude 요금제로 돕니다 |
 | `opus` | 맞는 노트가 더 나오고 사용량은 두 배 |
 | `0` | 아무에게도 묻지 않음. 확실한 노트는 바로 나오고, 애매한 노트는 나오지 않습니다 |
-| `회사/모델` | [OpenRouter](https://openrouter.ai)의 모델. 예: `google/gemini-3.5-flash-lite`. 그곳에서 돈이 나가고 내 요금제는 쓰지 않습니다. 키는 환경 변수 `OPENROUTER_API_KEY`나, 설정 칸 `openrouter_key_file`에 적은 파일의 `OPENROUTER_API_KEY=...` 줄에서 읽습니다 |
+| `회사/모델` | [OpenRouter](https://openrouter.ai)의 모델. 예: `google/gemini-3.5-flash-lite`. 그곳에서 돈이 나가고 내 요금제는 쓰지 않습니다. 키는 설정 칸 `openrouter_key`에 넣으며, Claude Code가 자기 로그인 정보와 함께 보관합니다 |
 
 OpenRouter의 모델에는 마지막으로 한 말의 앞부분, 최근 걸음과 명령, 후보 노트 셋까지의 앞부분이 갑니다. 키, 비밀번호, 이메일 주소, 긴 숫자는 지우고 보내고, 요청마다 저장하지 않고 학습에 쓰지 않는 곳을 고르게 합니다. 다만 Google은 악용 검사에 걸린 글을 90일까지 보관할 수 있습니다. 그 모델이 답하지 않으면 10분 동안 Sonnet이 대신하고, Claude가 하루에 한 번 알려 줍니다.
 

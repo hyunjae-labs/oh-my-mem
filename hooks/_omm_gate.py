@@ -103,14 +103,10 @@ def ask_openrouter(name, text):
 
 
 def _key():
-    """OPENROUTER_API_KEY from the environment, or from the file that the option openrouter_key_file names."""
-    value, path = (os.environ.get("OPENROUTER_API_KEY") or "").strip(), option("openrouter_key_file")
-    if not value and path:
-        with open(os.path.expanduser(path), encoding="utf-8") as f:
-            found = re.search(r"(?m)^\s*(?:export\s+)?OPENROUTER_API_KEY\s*=\s*[\"']?([^\"'\s]+)", f.read())
-        value = found and found.group(1)
+    """The option openrouter_key. Claude Code keeps it with its own credentials and gives it to the hooks."""
+    value = option("openrouter_key")
     if not value:
-        raise NoAnswer("no OPENROUTER_API_KEY")
+        raise NoAnswer("no OpenRouter key")
     return value
 
 

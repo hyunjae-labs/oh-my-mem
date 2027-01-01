@@ -25,6 +25,21 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: python3 -m unittest discover -s tests/python
 
+  # The copy for Anthropic's directory builds and installs
+  directory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: python3 .github/directory/build.py "$RUNNER_TEMP/plugin"
+      - run: npm ci --ignore-scripts
+        working-directory: ${{ runner.temp }}/plugin
+      - run: node --input-type=module -e "await import('./dist/server.js')"
+        working-directory: ${{ runner.temp }}/plugin
+
   node:
     runs-on: ubuntu-latest
     timeout-minutes: 20

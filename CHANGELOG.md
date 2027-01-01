@@ -2,6 +2,13 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## Unreleased
+
+**The OpenRouter key has its own setting.**
+
+- It goes into the option `openrouter_key`, which Claude Code keeps with its own credentials. The environment variable `OPENROUTER_API_KEY` and the option `openrouter_key_file` are no longer read. This only matters if you chose a model at OpenRouter.
+- The plugin names its website, privacy page and terms, for its listing in Anthropic's directory.
+
 ## [0.2.6] - 2027-01-01
 
 **The search server is listed in the official MCP registry.**
