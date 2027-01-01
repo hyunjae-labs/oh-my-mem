@@ -1,7 +1,7 @@
 <h1 align="center">oh-my-mem</h1>
 
-<p align="center"><b>Helps Claude Code stop repeating the same mistake.</b><br>
-A new session forgets what went wrong in the last one. oh-my-mem writes it down and brings the note back when that work comes up again.</p>
+<p align="center"><b>You forget. Your Claude remembers.</b><br>
+oh-my-mem gives Claude Code a memory that lasts. What you work out today is there in every session after it.</p>
 
 <p align="center"><a href="README.ko.md">한국어</a> · <a href="#install">Install</a> · <a href="docs/GUIDE.md">Guide</a> · <a href="docs/DESIGN.md">How it was tested</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
@@ -15,7 +15,7 @@ A new session forgets what went wrong in the last one. oh-my-mem writes it down 
 claude plugin install oh-my-mem --marketplace hyunjae-labs/clauder
 ```
 
-Then start a new session and work as usual. There is nothing to write down and nothing to look up.
+Then start a new session and work as usual. There is nothing to write down and no file to look after.
 
 It needs Claude Code 2.1.292 or later, Python 3.8 or later and Node.js 22.16 or later, on macOS or Linux. In the background it downloads a search model once from Hugging Face (about 400 MB). [clauder](https://github.com/hyunjae-labs/clauder) is the author's list of plugins.
 
@@ -29,32 +29,47 @@ It needs Claude Code 2.1.292 or later, Python 3.8 or later and Node.js 22.16 or 
 
 </details>
 
+## What changes
+
+> **Monday.** A deploy keeps failing. You and Claude dig until you find out that it has to sync first. Fixed, window closed.
+>
+> **After you close it.** What you found out stays as a memory: "here, sync before you deploy."
+>
+> **Three weeks later, a new session.** You say "deploy it." You have forgotten. Claude still knows, and takes care of the sync.
+
+That is an example; the recording above shows a real run. What you get:
+
+- **Every past conversation, one question away.** Ask in your own words, and Claude searches all of them by words and by meaning, months back and across projects, also those with Codex CLI and Antigravity CLI.
+- **What you learn adds up.** The reason for a decision, a trap, a fix that worked, how you like things done.
+- **You pick up where you stopped.** When the work connects to something you have been through, Claude has that memory to work from, and you do not explain it again.
+- **The memory is yours.** Notes and the search index are files on your computer.
+
+Questions that work:
+
+- "How did we fix the login error last month?"
+- "Why did we decide against Redis for the queue?"
+- "What did I work on last Tuesday?"
+
 ## How it works
 
 1. **It writes the note.** After you worked, Sonnet reads the conversation in the background and keeps what the next session would have to find out again: a trap, a method, a decision, a preference, each with its reason.
 2. **It finds the moment.** With each message, a search on your computer hands Claude up to five lines that fit. After each command it compares what Claude is doing with the steps that each note is about, and for a match Sonnet is asked whether the note really applies now.
 3. **It steps in.** Only then does the note go to Claude, with the result of the next command. That is about 2 notes in 100 commands; the rest of the time it stays quiet.
 
-Ask about anything older, and Claude searches your past conversations too, by words and by meaning, also those with Codex CLI and Antigravity CLI. For example:
-
-- "How did we fix the login error last month?"
-- "Why did we decide against Redis for the queue?"
-- "What did I work on last Tuesday?"
-
 ## Claude Code already has a memory. Why this?
 
 | | Claude Code's [auto memory](https://code.claude.com/docs/en/memory) | oh-my-mem |
 | :- | :- | :- |
-| **When Claude sees a note** | At the start: the first 200 lines or 25 KB of `MEMORY.md`. Other files when Claude decides to open them | With your message, and after the commands that the note is about |
+| **Past conversations** | Not part of it | All of them, searchable by words and by meaning |
 | **Who writes it down** | Claude, when it thinks of it while working | A background worker that reads every conversation afterwards |
-| **Past conversations** | Not part of it | Searchable, by words and by meaning |
+| **When Claude sees a note** | At the start: the first 200 lines or 25 KB of `MEMORY.md`. Other files when Claude decides to open them | With your message, and after the commands that the note is about |
 | **What it costs** | Nothing to set up, on by default | Background calls on your plan, 1 to 2 GB of memory while you work |
 
-If your notes fit on one page, auto memory is enough. This is for when they no longer do, or when Claude had the note and still went the wrong way. Both work side by side.
+Both work side by side. If all you want to keep fits on one page, auto memory is enough.
 
 ## Does it help?
 
-Claude followed the note that mattered at **14 of 27** steps when it was given its text at that step, at 11 with one line of it, and at **6 of 27** without it.
+At 27 moments where a memory mattered, Claude did what it had learned **14 times** with the note's text, 11 times with one line of it, and **6 times** without it.
 
 This comes from past sessions of one person, graded by a model, with a test build from December 2026. It still brings notes that are not needed: 73 of 271 in version 0.2.2. All numbers, and what did not help, are in [docs/DESIGN.md](docs/DESIGN.md).
 
