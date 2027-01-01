@@ -92,9 +92,9 @@ def count_clues(db, text):
     if not counted:
         return None
     here = [(clue, n) for clue, n in db.execute("SELECT clue, n FROM clues") if clue in text and stands_in(clue, text)]
-    owners = collections.defaultdict(set)
+    owners = {}
     for clue, n in here:
-        owners[clue].add(n)
+        owners.setdefault(clue, set()).add(n)
     limit, rare = max(FEW, RARE * counted[0]), {}
     for clue in owners:
         row = db.execute("SELECT talks FROM clue_talks WHERE clue = ?", (clue,)).fetchone()
