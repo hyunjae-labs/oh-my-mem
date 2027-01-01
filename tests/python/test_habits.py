@@ -78,6 +78,10 @@ class Count(Base):
         self.assertEqual(len(habits.failures(days=3.5)), 3)
 
     def test_a_hidden_failure_counts_and_ordinary_output_does_not(self):
+        self.talk("b", [("Bash", {"command": "python3 x.py | tail"}, "Traceback (most recent call last):\n  File \"x\"\nKeyError: 'a b c'", False), ("Bash", {"command": "git log | head"}, "fatal: not a git repository", False),
+                        ("Bash", {"command": "make"}, "Exit code 2", True), ("Bash", {"command": "make"}, "Exit code 1\n/a/b/c 17", True)])
+        self.assertEqual([f.error for f in habits.failures()], ["KeyError: 'a b c'", "fatal: not a git repository"])
+        shutil.rmtree(self.base / "claude")
         self.talk("a", [("Bash", {"command": "gtimeout 3 x | tail"}, "zsh:1: command not found: gtimeout", False), ("Bash", {"command": "cat log"}, "error: 3 tests failed", False),
                         ("Read", {"file_path": "/x"}, "zsh:1: command not found: y", False), ("Bash", {"command": "rm x"}, "The user doesn't want to proceed", True)])
         self.assertEqual([f.error for f in habits.failures()], ["zsh:1: command not found: gtimeout"])
@@ -85,6 +89,18 @@ class Count(Base):
     def test_paths_and_numbers_do_not_make_another_kind(self):
         one, two = (habits._kind("Read", "File /Users/%s/x%d.py is too big: %d tokens" % (n, k, k)) for n, k in (("a", 1), ("b", 20)))
         self.assertEqual(one, two)
+
+    def test_the_rest_of_what_a_hook_says_makes_no_other_kind(self):
+        one, two = (habits._kind("Bash", "PreToolUse:Bash hook error: [python3 /h/%s.py]: Read the rule files of this stage in full before the next command: %s" % (n, n)) for n in "ab")
+        self.assertEqual(one, two)
+        self.assertNotIn("/h/", one)
+
+    def test_the_last_ones_come_first(self):
+        for n in range(3):
+            self.talk("new%d" % n, [("Bash", {"command": "foo"}, "zsh:1: command not found: foo", True)], n + 1)
+        for n in range(4):
+            self.talk("old%d" % n, [("Bash", {"command": "bar"}, "zsh:1: command not found: bar", True)], n + 30)
+        self.assertEqual(["foo" in g[0].kind for g in habits.kinds(habits.failures())], [True, False])
 
     def test_secrets_stay_away(self):
         for n in range(3):
@@ -113,6 +129,19 @@ class Lines(Base):
         self.assertIn("gs is an alias", habits.section())  # an empty answer takes nothing away
         with mock.patch.dict(os.environ, OMM_HABITS="0"):
             self.assertEqual(habits.section(), "")
+
+    def test_a_line_of_one_folder_is_shown_there_only(self):
+        shutil.rmtree(self.base / "claude")
+        for n in range(3):
+            self.talk("same", [("Bash", {"command": "./x"}, "x: the lock file is missing here", True)], n + 1, sub="agent-%d" % n)
+        with mock.patch.object(habits, "SESSIONS", 1):
+            self.run_('{"lines": [{"line": "Run make lock first.", "kinds": [1]}, {"line": "Everywhere.", "kinds": []}]}')
+        self.assertIn("only in FOLDER %s" % os.path.realpath("/w/same"), self.asked[0])
+        self.assertIn("Run make lock first.", habits.section("/w/same"))
+        self.assertEqual(habits.section("/w/other"), habits.HEAD + "- Everywhere.")
+        with mock.patch.object(habits, "SESSIONS", 9):  # nothing came back: the lines stay with their folder
+            self.run_("{}", force=True)
+        self.assertNotIn("make lock", habits.section("/w/other"))
 
     def test_a_line_with_a_secret_or_too_long_is_left_out(self):
         self.run_(json.dumps({"lines": [{"line": "Use password: hunter2hunter"}, {"line": "x" * 400}, {"line": "Good."}, "no"]}))
