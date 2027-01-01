@@ -1,0 +1,38 @@
+{
+  "name": "oh-my-mem",
+  "description": "Helps Claude Code stop repeating the same mistake: writes down what a session learned, brings it back when that work comes up again, and searches past conversations. Notes stay on your computer.",
+  "version": "0.2.6",
+  "author": {
+    "name": "hyunjae-labs",
+    "url": "https://github.com/hyunjae-labs"
+  },
+  "homepage": "https://github.com/hyunjae-labs/oh-my-mem",
+  "repository": "https://github.com/hyunjae-labs/oh-my-mem",
+  "license": "MIT",
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://github.com/hyunjae-labs/oh-my-mem/blob/main/docs/GUIDE.md",
+  "supportUrl": "https://github.com/hyunjae-labs/oh-my-mem/issues",
+  "privacyPolicyUrl": "https://oh-my-mem.com/privacy",
+  "termsOfServiceUrl": "https://oh-my-mem.com/terms",
+  "keywords": ["memory", "notes", "knowledge", "conversation-history", "semantic-search", "hooks", "mcp"],
+  "userConfig": {
+    "gate_model": {
+      "type": "string",
+      "title": "Model that picks notes",
+      "description": "Who decides whether a note is needed while Claude works: sonnet, opus or haiku on your Claude plan, 0 for nobody, or a model at OpenRouter such as google/gemini-3.5-flash-lite (paid there; the last steps of your work are sent to it)",
+      "default": "sonnet"
+    },
+    "openrouter_key": {
+      "type": "string",
+      "title": "OpenRouter key",
+      "description": "Only for a model at OpenRouter. Claude Code keeps it with its own credentials, not in the settings file",
+      "sensitive": true
+    }
+  },
+  "mcpServers": {
+    "oh-my-mem": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/dist/index.js"]
+    }
+  }
+}
