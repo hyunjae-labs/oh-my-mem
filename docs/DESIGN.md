@@ -6,7 +6,8 @@
 message ───► notes and facts, by words and by meaning ──► up to 5 lines beside it        no model asked, about 0.7 s
                                                       └─► a note that facts pushed out: Sonnet, then beside one of the first calls
 tool call ─► notes, by meaning, words and rare clues ───► up to three that may fit: Sonnet says whether something in one of them applies now
-                                                                                      └─► that note beside the next call
+                                                                                      └─► that note beside the next call, or
+                                                                                          before this one when it changes something
 search_past ► notes and facts, and passages of all past conversations (words + meaning)  when Claude looks something up
 
 turns ─────► worker: Sonnet reads what is new ──► facts ──► memory.db                    in the background
@@ -15,7 +16,8 @@ turns ─────► worker: Sonnet reads what is new ──► facts ──
 ```
 
 A model writes, and a search on this computer hands over: Sonnet decides once, when it writes a note, by what the note is to be
-found. Nothing waits for a model while somebody works: Sonnet is asked about them in the background.
+found. Only a call that may change something waits for a model, for 8 seconds
+at most; otherwise Sonnet is asked in the background.
 
 Nothing is listed at session start. A list of all notes grows with every note, is read again with every command, and
 is cut when it gets long; records that come with the message they fit are not.
@@ -91,6 +93,20 @@ know what an answer had been given.
 
   The 104 were used for earlier comparisons too. With 650 notes instead of 390 more notes match: in 902 recent calls there
   were 11.5 questions in 100, by the old rule 23.8. All of this is the work of one person.
+- **Before the call, not with its result.** What a hook adds to a call is read with the result, when the mistake has been made; only a refused call is
+  read before (Claude Code 2.1.358). Of 20 needed notes in the 104 moments 11 had come too late. So before a call that may change something the model's answer is waited for,
+  and a yes refuses the call once. On 12 made-up tasks, each with a trap in a small tool and a note about it among 820 real ones, run once each with Sonnet 5.6:
+
+  | | fell into the trap | done as the note says |
+  | :- | :- | :- |
+  | the note beside a later call | 6 of 12 | 9 |
+  | the call held once | 0 of 12 | 12 |
+
+  Of the 11 late notes 10 would now come first. In 900 past calls of nine sessions of one person 33 waited (median 4.9 seconds, longest 7.8) and 10 were held: for 6 the note changed or
+  confirmed the step, for 4 it had only the same topic. A held call costs one more request: 2.1% more text read (nearly all from the cache) and 2.7% more
+  written over these calls. The first limits, 2,000 characters for a call and 6 seconds, missed 5 of the 11. After these counts one fault was mended: a yes to the second or third note of a question did not
+  hold the call (3 of the 33 waits), so a few more are held now than measured.
+- **What to do instead.** Notes that only forbid and notes that name the alternative made no difference that a test with 12 tasks could show (Gemini 4 Neon), and 37 of 40 notes name it anyway.
 - **Few copies, so a light tidy-up.** The check at writing compares by shared words, and the same lesson in other words gets through. Of 647
   notes of three months Gemini found 12 pairs that say the same, reading the 308 pairs closest in meaning or words; 2 of them were in
   folders that go with their session. Two notes are compared when each is the closest one to the other. That needs no limit that would have

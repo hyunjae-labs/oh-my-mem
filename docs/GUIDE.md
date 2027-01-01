@@ -6,9 +6,9 @@ Everything that the [README](../README.md) leaves out. [한국어](GUIDE.ko.md)
 
 **While you work**
 - **Beside a message** it puts up to five lines from earlier work that fit it: dated facts and notes, found by their words and by their meaning. This takes about 0.7 seconds.
-- **Beside a command** it shows the note that the step is about, with the beginning of its text. The search compares what Claude is doing with the steps of work that were noted for each note, by meaning, by words and by clues that are rare in your work. In the background Sonnet then decides whether a note is really needed, and it comes with the next command. In 100 tool calls about two notes come, each once until the conversation is compacted.
+- **Beside a command** it shows the note that the step is about, with the beginning of its text. The search compares what Claude is doing with the steps of work that were noted for each note, by meaning, by words and by clues that are rare in your work. In the background Sonnet then decides whether a note is really needed, and it comes with the next command. Before a command, an edit or a new file that may change something, Sonnet is asked first, and when it says yes the call is held once, so that Claude reads the note before it acts. Claude then changes the call or sends it again, and it runs. In 100 tool calls about two notes come, each once until the conversation is compacted.
 
-The search runs on your computer: under 0.1 seconds for each command. The embedding model stays loaded while you work (1 to 2 GB of memory) and ends after ten quiet minutes.
+The search runs on your computer: under 0.1 seconds for each command. In replayed work about 4 of 100 calls waited for Sonnet, mostly 4 to 6 seconds and never more than 8, and about 1 was held. Claude Code shows a held call as an error of a hook; `OMM_HOLD=0` in the environment turns this off. The embedding model stays loaded while you work (1 to 2 GB of memory) and ends after ten quiet minutes.
 
 **After you worked**
 - A background worker reads what is new: every tenth turn, when a conversation is compacted and when it ends. It keeps **facts** (one dated line each, only with a quote that really stands in the conversation) and **notes** (a trap, a method, a decision, a preference, with the reason). A note that turned out wrong is corrected, not added to.
@@ -22,7 +22,7 @@ How it decides, and what was measured: [DESIGN.md](DESIGN.md).
 
 ## What it costs
 
-Claude is only called in the background, through your own plan (`claude -p`, without tools or your settings):
+Claude is only called beside your session, through your own plan (`claude -p`, without tools or your settings):
 
 | Call | When | At API prices |
 | :- | :- | :- |
@@ -85,7 +85,7 @@ echo '{"gate_model": "opus"}' | claude plugin configure oh-my-mem@clauder --valu
 | :- | :- |
 | `sonnet` | the default, on your Claude plan |
 | `opus` | brings more notes that fit, for twice the usage |
-| `0` | nobody: clear matches come at once, unclear ones do not come |
+| `0` | nobody: clear matches come at once, unclear ones do not come, and no call is held |
 | `maker/model` | a model at [OpenRouter](https://openrouter.ai), such as `google/gemini-3.5-flash-lite`. It costs money there and spares your plan. The key goes into the option `openrouter_key`, which Claude Code keeps with its own credentials |
 
 A model at OpenRouter gets the beginning of your last message, the last steps with their commands, and the beginnings of up to three notes. Keys, passwords, e-mail addresses and long numbers are removed first, and every request asks for a provider that stores nothing and does not train on it. Google may still keep what its abuse check flags for up to 90 days. When the model does not answer, Sonnet decides for the next ten minutes, and Claude tells you once a day.

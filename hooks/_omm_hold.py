@@ -116,7 +116,12 @@ def before(dirs, session_id, data):
         fits = {i for o, i in found.odds if o >= watch.UNCLEAR and i not in session.data.get("held_by", ())}
         chosen = session.picked(fits)
         if not chosen and fits:
-            asking = watch.ask(memory, session, data, found) or _asked_before(session, found.odds[0][1])
+            asking = watch.ask(memory, session, data, found)
+            if asking:  # a yes to a note further down the list counts too: the model saw it beside this very call
+                fits.update(session.data["asking"][-1][1])
+                fits.difference_update(session.data.get("held_by", ()))
+            else:
+                asking = _asked_before(session, found.odds[0][1])
             session.save()  # a call at the same time must not ask again
             if asking and _answered(asking):
                 chosen = session.picked(fits)

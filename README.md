@@ -66,7 +66,7 @@ This comes from past sessions of one person, graded by a model, with a test buil
 
 ## Known limits
 
-- It does not stop a command. When neither your message nor an earlier step brings the note up, it comes only after the command has run once.
+- Before a command that may change something, Claude reads a note first only if Sonnet says within 8 seconds that it applies; the command is then held once. Otherwise it runs, and a note can still come after it. Calls of other tools, such as a message sent through MCP, are never held.
 - Tested on macOS and Linux. The hooks have a Windows path that nobody has tried yet.
 - The numbers were chosen on Korean and English work. Other languages work by the same rules but were not measured.
 - A note is a claim from its date. The background worker does not check it against your code.

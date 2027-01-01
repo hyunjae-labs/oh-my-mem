@@ -96,6 +96,13 @@ class Hold(test_watch.Base):
             gate.main(self.asked[0])
         self.assertIn("Publish from", self.step("ls"))
 
+    def test_a_yes_to_a_note_that_the_search_put_lower(self):
+        self.note(self.shared, "npm-login", "before npm publish asks for a login", "Use the token.", updated="2026-12-05")
+        self.memory.follow_notes(self.dirs)
+        self.cue("shared/npm-login", ["npm whoami"])
+        with mock.patch.object(watch, "LEAST", -9):
+            self.assertIn("Use the token.", self.before(answer='{"fit": [0, 2]}'))
+
     def test_an_answer_that_was_asked_for_by_an_earlier_call(self):
         session = give.Session("e")
         session.save()
