@@ -15,8 +15,6 @@ import _omm_core as core
 
 CLAUDE = "sonnet"   # the default; also stands in when a model at OpenRouter fails
 SECONDS = 60
-OPENROUTER = "https://openrouter.ai/api/v1/chat/completions"
-OPENROUTER_SECONDS = 20
 REST = 600          # seconds without a new try after a failure, as each one may cost the full wait
 RULE = """You watch a coding assistant at work. A search found up to three notes from earlier work that may be about what the assistant is doing. Decide for each whether it should be shown now. You get what its user asked, its last steps, the step that it is about to take (>>>), and the numbered notes ("when it matters → text").
 2 = something that the note says applies to this step or to the ones that this work leads to next: a trap that they can run into, a limit, setting, command or way of working that they need, or a wish of the user about exactly this.
@@ -27,14 +25,9 @@ Answer with JSON only, one number for each note in their order: {"fit": [1, 2, 0
 EFFORT = "medium"   # finds a little more than low, at about the same price
 
 
-def option(name):
-    """An option of this plugin (userConfig in plugin.json), as Claude Code passes it to hooks."""
-    return (os.environ.get("CLAUDE_PLUGIN_OPTION_" + name.upper()) or "").strip()
-
-
 def model():
     """Who decides: a Claude model, "maker/model" at OpenRouter, or 0 for nobody."""
-    return (os.environ.get("OMM_GATE") or "").strip() or option("gate_model") or CLAUDE
+    return (os.environ.get("OMM_GATE") or "").strip() or (os.environ.get("CLAUDE_PLUGIN_OPTION_GATE_MODEL") or "").strip() or CLAUDE
 
 
 def wanted():
@@ -75,7 +68,7 @@ def decide(text):
     if "/" in name:
         if time.time() - trouble().get("at", 0) >= REST:
             try:
-                answer = ask_openrouter(name, text)
+                answer = _elsewhere(name, text)
                 _forget_trouble()
                 return answer
             except Exception as e:
@@ -85,29 +78,18 @@ def decide(text):
     return worker.default_runner(text, name, timeout=SECONDS, system=RULE, effort=EFFORT)
 
 
-def ask_openrouter(name, text):
-    """Every request asks for a place that stores nothing and does not train on it. Where a model
-    has none, OpenRouter answers 404: never send it without the two."""
-    import urllib.request
-
-    import _omm_outgoing as outgoing
-    body = {"model": name, "provider": {"zdr": True, "data_collection": "deny"}, "reasoning": {"effort": "low"}, "max_tokens": 2000,
-            "messages": [{"role": "system", "content": RULE}, {"role": "user", "content": outgoing.clean(text)}]}
-    request = urllib.request.Request(OPENROUTER, json.dumps(body).encode("utf-8"),
-                                     {"Authorization": "Bearer " + _key(), "Content-Type": "application/json"})
-    with urllib.request.urlopen(request, timeout=OPENROUTER_SECONDS) as response:
-        answer = json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+def _elsewhere(name, text):
+    """The copy for Anthropic's directory comes without _omm_openrouter (.github/directory/build.py)."""
+    try:
+        import _omm_openrouter as openrouter
+    except ImportError:
+        raise NoAnswer("this version of the plugin only asks Claude models")
+    if not openrouter.key():
+        raise NoAnswer("no OpenRouter key")
+    answer = openrouter.ask(name, RULE, text)
     if _fits(answer) is None:
         raise NoAnswer("no numbers in its answer")
     return answer
-
-
-def _key():
-    """The option openrouter_key. Claude Code keeps it with its own credentials and gives it to the hooks."""
-    value = option("openrouter_key")
-    if not value:
-        raise NoAnswer("no OpenRouter key")
-    return value
 
 
 class NoAnswer(Exception):

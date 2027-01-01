@@ -3,6 +3,8 @@
 
 The directory reads every file of the plugin folder and refuses what it cannot follow or what could run, such as
 tests, workflows and the compressed pictures of repeat-offender. This copies only what the plugin needs to work.
+It also refuses a plugin that sends a key of the user to another service, so the choice of a model at OpenRouter
+stays out, with its option and what the documents say of it.
 """
 import json
 import re
@@ -12,8 +14,18 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-COPY = ("dist", "hooks", "scripts", "skills", "docs/GUIDE.md", "docs/DATA.md", "docs/DESIGN.md", "README.md", "CHANGELOG.md", "LICENSE",
+COPY = ("dist", "hooks", "scripts", "skills", "docs/GUIDE.md", "docs/DATA.md", "docs/DESIGN.md", "README.md", "LICENSE",
         ".claude-plugin/plugin.json", ".claude-plugin/icon.png", "package.json", "package-lock.json")
+LEFT_OUT = ("hooks/_omm_openrouter.py", "hooks/_omm_outgoing.py")
+CUTS = (  # file, what goes, what comes instead
+    ("README.md", r" OpenRouter is used only if you choose a model there\.", ""),
+    ("docs/GUIDE.md", r"(?m)^\| `maker/model` \|.*\n", ""),
+    ("docs/GUIDE.md", r"(?m)^A model at OpenRouter gets .*\n\n", ""),
+    ("docs/DESIGN.md", r" The option `gate_model` also takes a model at OpenRouter; none of\n  those was measured\.", ""),
+    ("docs/DATA.md", r"; `gate\.failed`: [^|]*(?= \|)", ""),
+    (".claude-plugin/plugin.json", r", 0 for nobody, or a model at OpenRouter [^\"]*", ", or 0 for nobody"),
+    (".claude-plugin/plugin.json", r",\s*\"openrouter_key\": \{[^}]*\}", ""),
+)
 PACKAGE = ("name", "version", "description", "type", "license", "homepage", "repository", "engines", "dependencies")
 REPO = "https://github.com/hyunjae-labs/oh-my-mem/blob/main/"
 
@@ -26,16 +38,21 @@ def build(out):
         to.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / name, to)
         shutil.copymode(ROOT / name, to)
+    for name, old, new in CUTS:
+        text, found = re.subn(old, new, (out / name).read_text("utf-8"))
+        if found != 1:
+            sys.exit("%s: found %d times: %s" % (name, found, old))
+        (out / name).write_text(text, "utf-8")
     for skill in out.glob("skills/*/SKILL.md"):
         skill.write_text(without_grants(skill.read_text("utf-8")), "utf-8")
-    for doc in [out / "README.md", out / "CHANGELOG.md", *out.glob("docs/*.md")]:
+    for doc in [out / "README.md", *out.glob("docs/*.md")]:
         doc.write_text(with_full_links(doc, out), "utf-8")
     package(out)
 
 
 def tracked():
     names = subprocess.run(["git", "ls-files", "-z", "--", *COPY], cwd=ROOT, check=True, stdout=subprocess.PIPE).stdout
-    return [n for n in names.decode("utf-8").split("\0") if n]
+    return [n for n in names.decode("utf-8").split("\0") if n and n not in LEFT_OUT]
 
 
 def without_grants(text):

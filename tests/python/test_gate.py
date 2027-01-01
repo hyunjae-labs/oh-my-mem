@@ -14,6 +14,7 @@ import _home  # (keeps the real ~/.oh-my-mem out of the tests)
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "hooks"))
 import _omm_gate as gate  # noqa: E402
+import _omm_openrouter as openrouter  # noqa: E402
 import _omm_outgoing as outgoing  # noqa: E402
 
 FLASH = "google/gemini-3.5-flash-lite"
@@ -106,7 +107,7 @@ class GateTest(unittest.TestCase):
 
     def test_sonnet_stands_in_and_the_user_hears_of_it_once_a_day(self):
         os.environ.update(CLAUDE_PLUGIN_OPTION_GATE_MODEL=FLASH, CLAUDE_PLUGIN_OPTION_OPENROUTER_KEY="k")
-        broken = urllib.error.HTTPError(gate.OPENROUTER, 402, "Payment Required", {}, None)
+        broken = urllib.error.HTTPError(openrouter.URL, 402, "Payment Required", {}, None)
         self.assertEqual(self.decide(reply=broken), '{"fit": [2]}')
         self.assertEqual(self.decide(), '{"fit": [2]}')  # not asked again so soon
         self.assertEqual((len(self.sent), self.claude), (1, ["sonnet", "sonnet"]))
@@ -125,6 +126,13 @@ class GateTest(unittest.TestCase):
         os.environ["CLAUDE_PLUGIN_OPTION_OPENROUTER_KEY"] = "k"
         self.assertEqual(self.decide(reply="I cannot say"), '{"fit": [2]}')
         self.assertEqual(gate.trouble()["why"], "no numbers in its answer")
+
+    def test_without_the_openrouter_part_sonnet_decides_and_says_why(self):
+        os.environ.update(CLAUDE_PLUGIN_OPTION_GATE_MODEL=FLASH, CLAUDE_PLUGIN_OPTION_OPENROUTER_KEY="k")
+        with mock.patch.dict(sys.modules, {"_omm_openrouter": None}):
+            self.assertEqual(self.decide(), '{"fit": [2]}')
+        self.assertEqual((self.sent, self.claude), ([], ["sonnet"]))
+        self.assertIn("only asks Claude models", gate.trouble_line())
 
     def test_a_failure_never_shows_the_key(self):
         os.environ.update(CLAUDE_PLUGIN_OPTION_GATE_MODEL=FLASH, CLAUDE_PLUGIN_OPTION_OPENROUTER_KEY="sk-or-key\n")
