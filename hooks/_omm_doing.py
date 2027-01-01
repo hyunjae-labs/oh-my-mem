@@ -92,15 +92,6 @@ def recent(transcript):
     return out
 
 
-def up_to(entries, data):
-    """The entries with the call that a hook is told about: before it runs, the transcript may not have it yet."""
-    call = data.get("tool_use_id")
-    if not call or any(b.get("id") == call for e in reversed(entries) for b in blocks(e)):
-        return entries
-    return entries + [{"type": "assistant", "message": {"content": [
-        {"type": "tool_use", "id": call, "name": data.get("tool_name"), "input": data.get("tool_input")}]}}]
-
-
 def blocks(entry):
     content = (entry.get("message") or {}).get("content")
     if isinstance(content, str):

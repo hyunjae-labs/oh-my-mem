@@ -10,6 +10,7 @@ get nothing.
 stdlib only, Python 3.8+.
 """
 import glob
+import hashlib
 import json
 import os
 import re
@@ -50,10 +51,12 @@ _GO = re.compile(r"^(응+|어+|ㅇ+|네+|넵|예|웅|그래|좋아|ㄱ+|고고?|
                  r"|sim|não|obrigad[oa]|vai|avanti|grazie|да|нет|давай|хорошо|продолжай|спасибо)[\s.!~ㅋㅎ?。！？]*$", re.I)
 # A session of a Claude project gets its messages wrapped, with what others wrote around them
 _WRAPPED = re.compile(r"^<(?:wake|relay|project_claude_message|coordinator-relay)\b", re.M)
-_NOTICE = "[SYSTEM NOTIFICATION"
+_NOTICE = ("[SYSTEM NOTIFICATION", "Permission granted for ")
+# What another Claude wrote, without the sentences that the program puts around it
+_FROM_CLAUDE = re.compile(r"<(cross-session-message|agent-message)\b[^>]*>(.*?)</\1>", re.S)
 _FROM_USER = re.compile(r"<message\b(?=[^>]*\btrust=\"principal\")(?=[^>]*\btrigger=\"true\")[^>]*>(.*?)</message>"
                         r"|<cited\b(?=[^>]*\bauthor=\"user\")[^>]*>(.*?)</cited>", re.S)
-_TAGGED = re.compile(r"<(system-reminder|task-notification|local-command-\w+|command-\w+|bash-\w+)\b.*?(?:</\1>|\Z)", re.S)
+_TAGGED = re.compile(r"<(system-reminder|task-notification|local-command-\w+|command-\w+|bash-\w+|artifact-view-context|system-note)\b.*?(?:</\1>|\Z)", re.S)
 
 
 def message_of(prompt):
@@ -64,6 +67,8 @@ def message_of(prompt):
     wrapped = _WRAPPED.search(text[:3000])  # some have an explanation before them
     if wrapped:
         text = "\n".join((a or b).strip() for a, b in _FROM_USER.findall(text[wrapped.start():]))
+    elif _FROM_CLAUDE.search(text) and _FROM_CLAUDE.search(text).start() < 120:
+        text = "\n".join(inner.strip() for _, inner in _FROM_CLAUDE.findall(text))
     return _TAGGED.sub(" ", text).strip()
 
 
@@ -105,9 +110,9 @@ class Session:
     def picked_file(self, name=""):
         return self.file[:-5] + ("." + name if name else "") + ".picked"
 
-    def picked(self, hold=False):
+    def picked(self):
         """The id of a note that a model picked, the oldest first, or None. Each question has its own file,
-        as several can run at once. ``hold``: only one that the call has to wait for; the rest stays."""
+        as several can run at once."""
         found = []
         for path in glob.glob(glob.escape(self.file[:-5]) + ".*picked"):
             try:
@@ -118,26 +123,11 @@ class Session:
             try:
                 with open(path, encoding="utf-8") as f:
                     picked = json.load(f)
-                picked, held = picked if isinstance(picked, list) else (picked, "")
-                if hold and not held:
-                    continue
                 os.remove(path)
                 return picked
             except (OSError, ValueError):
                 pass
         return None
-
-    def waiting(self):
-        """The ids of the notes that a model picked and that were not shown yet, or that it is looking at."""
-        out = {i for path, ids in self.data.get("asking", []) if path and os.path.exists(path) for i in ids}
-        for path in glob.glob(glob.escape(self.file[:-5]) + ".*picked"):
-            try:
-                with open(path, encoding="utf-8") as f:
-                    picked = json.load(f)
-                out.add(picked[0] if isinstance(picked, list) else picked)
-            except (OSError, ValueError):
-                pass
-        return out
 
     def was_told(self, memory):
         told = self.data["told"]
@@ -145,6 +135,16 @@ class Session:
 
     def tell(self, records):
         self.data["told"].update((r["id"], r["hash"]) for r in records)
+
+    def is_repeat(self, message):
+        """Whether a message came before, but for its numbers, and keep it in mind: a timer's, or one that is passed on again.
+        What fits it was told then, and what would come now fits it less each time."""
+        mark = hashlib.sha256(re.sub(r"[\d\s]+", " ", message).encode("utf-8", "replace")).hexdigest()[:16]
+        seen = self.data.setdefault("messages", [])
+        if mark in seen:
+            return True
+        self.data["messages"] = (seen + [mark])[-100:]
+        return False
 
     def forget(self):
         """The conversation was compacted: what it was told may be gone from it."""
@@ -225,19 +225,20 @@ def ask(dirs, session_id, prompt):
     if is_plain(message):
         return ""
     near, session = meaning(message), Session(session_id)
+    again = session.is_repeat(message)
     with index.Memory(wait=1) as memory:
         try:
             memory.follow_notes(dirs)
         except Exception:  # another process writes: the index is only a little old then
             memory.db.rollback()
         found, held = weigh(memory, message, index.project_key(dirs.project), session.was_told(memory), near)
+    if again:  # only what has changed since it was told
+        found, held = [r for r in found if r["id"] in session.data["told"]], None
     if held:
         _ask_about(session, message, held)
-    if not found:
-        return ""
     session.tell(found)
     session.save()
-    return FIT + lines(found, dirs)
+    return FIT + lines(found, dirs) if found else ""
 
 
 def _ask_about(session, message, note):

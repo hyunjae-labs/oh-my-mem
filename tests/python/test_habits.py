@@ -2,6 +2,7 @@
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import time
@@ -11,7 +12,8 @@ from unittest import mock
 
 import _home  # noqa: F401
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "hooks"))
+HOOKS = Path(__file__).resolve().parents[2] / "hooks"
+sys.path.insert(0, str(HOOKS))
 
 import _omm_core as core  # noqa: E402
 import _omm_habits as habits  # noqa: E402
@@ -130,18 +132,24 @@ class Lines(Base):
         with mock.patch.dict(os.environ, OMM_HABITS="0"):
             self.assertEqual(habits.section(), "")
 
-    def test_a_line_of_one_folder_is_shown_there_only(self):
+    def test_a_kind_of_one_project_says_so(self):
         shutil.rmtree(self.base / "claude")
         for n in range(3):
             self.talk("same", [("Bash", {"command": "./x"}, "x: the lock file is missing here", True)], n + 1, sub="agent-%d" % n)
         with mock.patch.object(habits, "SESSIONS", 1):
-            self.run_('{"lines": [{"line": "Run make lock first.", "kinds": [1]}, {"line": "Everywhere.", "kinds": []}]}')
-        self.assertIn("only in FOLDER %s" % os.path.realpath("/w/same"), self.asked[0])
-        self.assertIn("Run make lock first.", habits.section("/w/same"))
-        self.assertEqual(habits.section("/w/other"), habits.HEAD + "- Everywhere.")
-        with mock.patch.object(habits, "SESSIONS", 9):  # nothing came back: the lines stay with their folder
-            self.run_("{}", force=True)
-        self.assertNotIn("make lock", habits.section("/w/other"))
+            self.run_('{"lines": []}')
+        self.assertIn("nearly all in the project %s" % os.path.realpath("/w/same"), self.asked[0])
+
+    def test_no_more_than_fit(self):
+        self.run_(json.dumps({"lines": [{"line": "Line %d." % n} for n in range(9)]}))
+        self.assertEqual(habits.section().count("\n- "), habits.LINES)
+
+    def test_at_the_start_of_a_conversation_but_not_when_it_goes_on(self):
+        self.run_('{"lines": [{"line": "Good.", "kinds": [1]}]}')
+        for source, there in (("startup", True), ("compact", True), ("resume", False)):
+            out = subprocess.run([sys.executable, str(HOOKS / "session_start.py")], input=json.dumps({"session_id": "s", "source": source}), capture_output=True, text=True,
+                                 env=dict(os.environ, CLAUDE_PROJECT_DIR=str(self.base)), check=True).stdout
+            self.assertEqual("- Good." in out, there, source)
 
     def test_a_line_with_a_secret_or_too_long_is_left_out(self):
         self.run_(json.dumps({"lines": [{"line": "Use password: hunter2hunter"}, {"line": "x" * 400}, {"line": "Good."}, "no"]}))

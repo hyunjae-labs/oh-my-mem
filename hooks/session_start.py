@@ -1,5 +1,5 @@
-"""SessionStart hook: tell the session where its memory is, and put the project map and what waits for
-the user in front of it. Notes and facts are not listed: they come with the messages they fit
+"""SessionStart hook: tell the session where its memory is, and put what goes wrong again and again
+(_omm_habits), the project map and what waits for the user in front of it. Notes and facts are not listed: they come with the messages they fit
 (prompt.py), so a session starts with a few lines however much is stored.
 
 Turn count (_omm_turns): a new conversation (startup, /clear) starts it over; a resume keeps it; a
@@ -20,6 +20,7 @@ import _omm_core as core
 import _omm_curator as curator
 import _omm_gate as gate
 import _omm_give as give
+import _omm_habits as habits
 import _omm_import
 import _omm_launch
 import _omm_records as records
@@ -162,8 +163,9 @@ def main() -> None:
         logging.error("session_start: background work not started: %s", e)
 
     try:
-        catalog.emit("SessionStart", catalog.join(
-            [INTRO, map_section(MAP_BUDGET)] + [catalog.clip(text, BUDGET // 3) for text in extra_lines(session_id)]))
+        # After a resume Claude still sees what the first start said
+        fixed = [] if source == "resume" else [INTRO, habits.section(), map_section(MAP_BUDGET)]
+        catalog.emit("SessionStart", catalog.join(fixed + [catalog.clip(text, BUDGET // 3) for text in extra_lines(session_id)]))
     except Exception as e:  # a broken note must never break the session start
         logging.error("session_start: %s", e)
     sys.exit(0)

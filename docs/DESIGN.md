@@ -6,8 +6,7 @@
 message ───► notes and facts, by words and by meaning ──► up to 5 lines beside it        no model asked, about 0.7 s
                                                       └─► a note that facts pushed out: Sonnet, then beside one of the first calls
 tool call ─► notes, by meaning, words and rare clues ───► up to three that may fit: Sonnet says whether something in one of them applies now
-                                                                                      └─► that note beside the next call, or
-                                                                                          before this one when it changes something
+                                                                                      └─► that note beside the next call
 search_past ► notes and facts, and passages of all past conversations (words + meaning)  when Claude looks something up
 
 turns ─────► worker: Sonnet reads what is new ──► facts ──► memory.db                    in the background
@@ -16,8 +15,7 @@ turns ─────► worker: Sonnet reads what is new ──► facts ──
 ```
 
 A model writes, and a search on this computer hands over: Sonnet decides once, when it writes a note, by what the note is to be
-found. Only a call that may change something waits for a model, for 8 seconds
-at most; otherwise Sonnet is asked in the background.
+found. Nothing waits for a model while somebody works: Sonnet is asked about them in the background.
 
 Nothing is listed at session start. A list of all notes grows with every note, is read again with every command, and
 is cut when it gets long; records that come with the message they fit are not.
@@ -93,24 +91,6 @@ know what an answer had been given.
 
   The 104 were used for earlier comparisons too. With 650 notes instead of 390 more notes match: in 902 recent calls there
   were 11.5 questions in 100, by the old rule 23.8. All of this is the work of one person.
-- **Before the call, not with its result.** What a hook adds to a call is read with the result, when the mistake has been made; only a refused call is
-  read before (Claude Code 2.1.358). So before a call that may change something the model's answer is waited for, and the call is refused once when it must not run
-  as it stands. On 12 made-up tasks, each with a trap in a small tool and a note about it among 820 real ones, run twice each with Sonnet 5.6:
-
-  | | fell into the trap | done as the note says |
-  | :- | :- | :- |
-  | the note beside a later call | 13 of 24 | 16 |
-  | the call held | 0 of 24 | 24 |
-
-- **A call that already follows the note is not held.** A held call costs a whole request more, which reads the conversation again. At first every note that
-  applied held its call: 13 of 900 past calls from nine sessions of one person, 2.6% more text read, and a reader found one of the 13 calls to lack something. Now the
-  model sees the whole call and tells "must not run as it stands" from "can come with the result". Then none of the 900 was held, and the made-up traps were still
-  caught. 36 calls waited (median 4.5 seconds, longest 6.4). 20 notes came instead of 15, which is 0.03% more text read. Of 11 notes that had come too late in
-  past sessions 9 were about calls that followed them anyway; none of the 11 holds its call now, and one of those calls did lack what its note asks for.
-- **Asked again before a change.** A note that was refused beside a harmless call (`dbctl pending`) was not asked about for 40 calls, and the next call (`dbctl migrate`) ran into its trap, twice in 24 tasks. So a
-  clear match is asked about again when the call may change something; in the 900 calls that was one question more.
-- **Low effort for a call that waits.** On 500 calls it held one call and medium none, and the median wait was 4.0 seconds instead of 5.3.
-- **What to do instead.** Notes that only forbid and notes that name the alternative made no difference that a test with 12 tasks could show (Gemini 4 Neon), and 37 of 40 notes name it anyway.
 - **Few copies, so a light tidy-up.** The check at writing compares by shared words, and the same lesson in other words gets through. Of 647
   notes of three months Gemini found 12 pairs that say the same, reading the 308 pairs closest in meaning or words; 2 of them were in
   folders that go with their session. Two notes are compared when each is the closest one to the other. That needs no limit that would have

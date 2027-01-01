@@ -32,6 +32,9 @@ class Messages(unittest.TestCase):
         self.assertEqual(give.message_of(wake), "deploy the site")
         self.assertEqual(give.message_of(relay), "fix the login")
         self.assertEqual(give.message_of("[SYSTEM NOTIFICATION - NOT USER INPUT]\nA task deployed the site"), "")
+        self.assertEqual(give.message_of("Permission granted for the folder"), "")
+        self.assertEqual(give.message_of('Another Claude session sent a message:\n<cross-session-message from="x">\ndeploy the site\n</cross-session-message>\n\n'
+                                         'This came from another Claude session'), "deploy the site")
         self.assertEqual(give.message_of("plain words <system-reminder>noise</system-reminder>"), "plain words")
 
 
@@ -63,6 +66,14 @@ class Given(test_index.Base):
         self.assertEqual(self.ask("deploy to staging: is the VPN needed, only before noon"), "")
         self.note(self.knowledge, "staging-window", "before a staging deploy", "Deploy staging only before ten.")
         self.assertIn("before ten", self.ask("deploy to staging: is the VPN needed, only before noon"))  # what changed comes again
+
+    def test_a_message_that_comes_again_brings_nothing_else(self):
+        """A timer's prompt would bring notes that fit it less and less."""
+        text = "deploy to staging, run %d: is the VPN needed, only before noon"
+        self.assertTrue(self.ask(text % 1))
+        self.fact("The staging VPN needs a new deploy key before noon", "2026-12-05", index.project_key(str(self.project)), ["deploy staging VPN"])
+        self.assertEqual(self.ask(text % 2), "")
+        self.assertIn("deploy key", self.ask("deploy staging over the VPN before noon"))
 
     def test_after_a_compaction_they_can_come_again(self):
         self.assertTrue(self.ask("deploy to staging: is the VPN needed, only before noon"))
