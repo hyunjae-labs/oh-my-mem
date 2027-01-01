@@ -22,7 +22,7 @@ import _omm_core as core
 import _omm_index as index
 import _omm_near as near_
 
-LINES = 5            # records at most for one message
+LINES = 3            # records at most for one message
 # A record's score is what the words give it / (different words of the message) ** LENGTH, and
 # MEANING for every SPREAD that it is closer in meaning than two unrelated texts are (USUAL)
 LENGTH = .4
@@ -52,6 +52,10 @@ _GO = re.compile(r"^(응+|어+|ㅇ+|네+|넵|예|웅|그래|좋아|ㄱ+|고고?|
 # A session of a Claude project gets its messages wrapped, with what others wrote around them
 _WRAPPED = re.compile(r"^<(?:wake|relay|project_claude_message|coordinator-relay)\b", re.M)
 _NOTICE = ("[SYSTEM NOTIFICATION", "Permission granted for ")
+# Nobody asks anything here: the report of a helper, and the program after a restart. From their first word, so that
+# a person who quotes one is not taken for it
+_REPORT = re.compile(r'(?:Another Claude session sent a message:\s*)?<agent-message\b[^>\n]*>\s*\[Subagent hand-back\] ')
+_RESTART = re.compile(r"(?:\[MESSAGE FROM NON-USER SOURCE[^\n]*\n\s*)?(?:<system-reminder>.*?</system-reminder>\s*)?The app was quit while you were working\. Please continue from where you left off\.\s*\Z", re.S)
 # What another Claude wrote, without the sentences that the program puts around it
 _FROM_CLAUDE = re.compile(r"<(cross-session-message|agent-message)\b[^>]*>(.*?)</\1>", re.S)
 _FROM_USER = re.compile(r"<message\b(?=[^>]*\btrust=\"principal\")(?=[^>]*\btrigger=\"true\")[^>]*>(.*?)</message>"
@@ -62,7 +66,7 @@ _TAGGED = re.compile(r"<(system-reminder|task-notification|local-command-\w+|com
 def message_of(prompt):
     """What the person wrote, without what programs put around it."""
     text = str(prompt or "").strip()
-    if text.startswith(_NOTICE):
+    if text.startswith(_NOTICE) or _REPORT.match(text) or _RESTART.match(text):
         return ""
     wrapped = _WRAPPED.search(text[:3000])  # some have an explanation before them
     if wrapped:

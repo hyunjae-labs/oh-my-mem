@@ -5,8 +5,9 @@ Everything that the [README](../README.md) leaves out. [한국어](GUIDE.ko.md)
 ## What it does
 
 **While you work**
-- **Beside a message** it puts up to five lines from earlier work that fit it: dated facts and notes, found by their words and by their meaning. This takes about 0.7 seconds.
+- **Beside a message** it puts up to three lines from earlier work that fit it: dated facts and notes, found by their words and by their meaning. This takes about 0.7 seconds. A message that comes again, as from a timer, and notices of the program get nothing.
 - **Beside a command** it shows the note that the step is about, with the beginning of its text. The search compares what Claude is doing with the steps of work that were noted for each note, by meaning, by words and by clues that are rare in your work. In the background Sonnet then decides whether a note is really needed, and it comes with the next command. In 100 tool calls about two notes come, each once until the conversation is compacted.
+- **At the start of a conversation** it gives up to five lines about what fails again and again on this computer, and what works instead: a package that is missing, an option that this `cat` does not have. Most of this is never written about in a conversation, so no note can come of it. `OMM_HABITS=0` in the environment turns it off.
 
 The search runs on your computer: under 0.1 seconds for each command. The embedding model stays loaded while you work (1 to 2 GB of memory) and ends after ten quiet minutes.
 
@@ -30,6 +31,7 @@ Claude is only called in the background, through your own plan (`claude -p`, wit
 | Deciding about notes | when a lesson was found | about $0.10 |
 | Search words for notes | once per six new or taken-over notes, up to 30 notes at a time | about $0.05 |
 | Comparing notes that are close | once per five pairs and once before merges; 647 notes had 138 pairs, later runs only look at new notes | about $0.03 |
+| The lines about what fails again and again | every three days; the failed calls of 45 days are counted on your computer | about $0.10 |
 | Deciding whether a note is needed | 4 to 12 times in 100 tool calls, and at about 16 of 100 messages | about $0.01 |
 
 ## What it may change

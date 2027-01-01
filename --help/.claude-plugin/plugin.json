@@ -1,0 +1,32 @@
+{
+  "name": "oh-my-mem",
+  "description": "Helps Claude Code stop repeating the same mistake: writes down what a session learned, brings it back when that work comes up again, and searches past conversations. Notes stay on your computer.",
+  "version": "0.2.7",
+  "author": {
+    "name": "hyunjae-labs",
+    "url": "https://github.com/hyunjae-labs"
+  },
+  "homepage": "https://github.com/hyunjae-labs/oh-my-mem",
+  "repository": "https://github.com/hyunjae-labs/oh-my-mem",
+  "license": "MIT",
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://github.com/hyunjae-labs/oh-my-mem/blob/main/docs/GUIDE.md",
+  "supportUrl": "https://github.com/hyunjae-labs/oh-my-mem/issues",
+  "privacyPolicyUrl": "https://oh-my-mem.com/privacy",
+  "termsOfServiceUrl": "https://oh-my-mem.com/terms",
+  "keywords": ["memory", "notes", "knowledge", "conversation-history", "semantic-search", "hooks", "mcp"],
+  "userConfig": {
+    "gate_model": {
+      "type": "string",
+      "title": "Model that picks notes",
+      "description": "Who decides whether a note is needed while Claude works: sonnet, opus or haiku on your Claude plan, or 0 for nobody",
+      "default": "sonnet"
+    }
+  },
+  "mcpServers": {
+    "oh-my-mem": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/dist/index.js"]
+    }
+  }
+}

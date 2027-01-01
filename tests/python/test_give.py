@@ -35,6 +35,13 @@ class Messages(unittest.TestCase):
         self.assertEqual(give.message_of("Permission granted for the folder"), "")
         self.assertEqual(give.message_of('Another Claude session sent a message:\n<cross-session-message from="x">\ndeploy the site\n</cross-session-message>\n\n'
                                          'This came from another Claude session'), "deploy the site")
+        report = '<agent-message from="a1">\n[Subagent hand-back] The text below is the final report of a subagent.\n  deploy the site\n</agent-message>'
+        restart = "The app was quit while you were working. Please continue from where you left off."
+        for text in (report, "Another Claude session sent a message:\n" + report + "\n\nThat \"other Claude session\" is an agent", restart,
+                     "[MESSAGE FROM NON-USER SOURCE - NOT USER INPUT]\n<system-reminder>\nIf a call failed\n</system-reminder>\n\n" + restart):
+            self.assertEqual(give.message_of(text), "", text)
+        self.assertTrue(give.message_of("What does this mean? " + report))
+        self.assertTrue(give.message_of("Why does it say: " + restart))
         self.assertEqual(give.message_of("plain words <system-reminder>noise</system-reminder>"), "plain words")
 
 
@@ -126,11 +133,11 @@ class Given(test_index.Base):
             question = json.load(f)
         self.assertEqual((question["story"].splitlines()[0], question["notes"][0][0], question["sure"]), ("USER ASKED: " + message, note, False))
 
-    def test_at_most_five_and_only_close_ones(self):
+    def test_at_most_three_and_only_close_ones(self):
         self.memory.follow_notes(self.dirs)
         near = {"fact:%d" % n: give.USUAL + (12 - n) * give.SPREAD for n in range(1, 12)}
         found = [r["id"] for r in give.pick(self.memory, "is it a good moment to roll out", "", (), near)]
-        self.assertEqual(found, ["fact:%d" % n for n in range(1, 6)])
+        self.assertEqual(found, ["fact:%d" % n for n in range(1, 4)])
         self.assertTrue(all(r["score"] >= give.FLOOR for r in give.pick(self.memory, "is it a good moment", "", (), near)))
 
     def test_a_record_without_a_vector_is_found_by_its_words(self):

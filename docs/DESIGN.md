@@ -3,10 +3,12 @@
 ## The parts
 
 ```
-message ───► notes and facts, by words and by meaning ──► up to 5 lines beside it        no model asked, about 0.7 s
+message ───► notes and facts, by words and by meaning ──► up to 3 lines beside it        no model asked, about 0.7 s
                                                       └─► a note that facts pushed out: Sonnet, then beside one of the first calls
 tool call ─► notes, by meaning, words and rare clues ───► up to three that may fit: Sonnet says whether something in one of them applies now
                                                                                       └─► that note beside the next call
+start ─────► up to 5 lines about calls that failed in many conversations, and what worked instead
+
 search_past ► notes and facts, and passages of all past conversations (words + meaning)  when Claude looks something up
 
 turns ─────► worker: Sonnet reads what is new ──► facts ──► memory.db                    in the background
@@ -17,7 +19,7 @@ turns ─────► worker: Sonnet reads what is new ──► facts ──
 A model writes, and a search on this computer hands over: Sonnet decides once, when it writes a note, by what the note is to be
 found. Nothing waits for a model while somebody works: Sonnet is asked about them in the background.
 
-Nothing is listed at session start. A list of all notes grows with every note, is read again with every command, and
+No notes are listed at session start, only up to five lines about what fails again and again. A list of all notes grows with every note, is read again with every command, and
 is cut when it gets long; records that come with the message they fit are not.
 
 ## Why it is built this way
@@ -109,7 +111,18 @@ know what an answer had been given.
   27 steps, with the text at 14, and at 6 without the note.
 - **Long text only for the best two passages.** With 2,000 tokens of room, two passages whole and then only the user's words
   of the others answered 97% of the practice questions; the same share for all of them 84%.
+- **What fails again and again is counted, not remembered.** In 2,764 past calls of one person a reader found 117 mistakes. 62 had been made in an earlier conversation too and had no note, mostly because
+  a failed call is not written about: Claude tries something else and goes on. So failed calls are counted without a model, and every three days Sonnet writes at most five lines about those of three or
+  more conversations. Built only from what came before, five lines named what to do for 8 of the 117 mistakes, and for 5 of 39 in three conversations that nobody had looked at; ten lines named no more. Lines about one project
+  are left out since, which keeps 5 of the 8. With a line about a missing Python package Opus 5.6 did not run into it, also after 130,000 tokens of other work (0 of 5 runs, without it 5 of 5). In nine other tasks it
+  made no mistake either way.
+- **Three lines beside a message, not five.** Of 90 notes that had come with messages 12 were needed; all of these stood among the first three. With three the right record came for 101 of 106 questions for
+  which it came with five, and 41% of the other notes stay away. A higher limit or a smaller distance to the best one lost more.
+- **Nothing for what nobody asks.** A report that a helper hands back begins with a fixed text, which was what the search saw: 19 of 20 notes beside such reports were about something else. Repeated messages of a timer brought notes that fit less
+  each time. Together with the three lines, and with the start text no longer given again when a conversation is resumed, 30 conversations got a third less text than with 0.2.7, those that are short about as much.
 - **What did not help** and is not here:
+  - Holding a call that changes something until Sonnet has looked at the notes for it. In 12 made-up tasks it kept Claude out of every trap (24 of 24 runs, without it 11). In the 2,764 past calls 11 mistakes could clearly have been prevented by a note that
+    existed; it would have prevented one. Mostly the search did not find the note, which says what the work is about, not how a command is written.
   - Until 0.1.3 Sonnet looked a second time at every message that got lines, to guess what the coming steps need. On top of the
     present search it did not make answers better (29 of 40 went by the note that matters, 30 without it), and Claude opened
     needless notes in 8 of 20 messages instead of 3.

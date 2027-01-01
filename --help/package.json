@@ -1,0 +1,21 @@
+{
+  "name": "oh-my-mem",
+  "version": "0.2.7",
+  "description": "Helps Claude Code stop repeating the same mistake: writes down what a session learned, brings it back when that work comes up again, and searches past conversations. Notes stay on your computer.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://github.com/hyunjae-labs/oh-my-mem#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hyunjae-labs/oh-my-mem.git"
+  },
+  "engines": {
+    "node": ">=22.16"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^3.8.1",
+    "@modelcontextprotocol/sdk": "^1.27.1",
+    "sqlite-vec": "^0.1.7",
+    "zod": "^4.6.7"
+  }
+}
