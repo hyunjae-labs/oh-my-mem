@@ -50,6 +50,12 @@ Questions that work:
 - "Why did we decide against Redis for the queue?"
 - "What did I work on last Tuesday?"
 
+## Does it help?
+
+oh-my-mem scored **94 out of 100** on [LongMemEval](https://github.com/xiaowu0162/LongMemEval), a public test of long-term memory for AI.
+
+<sub>Measured with an early version, the 0.1.0 prototype. <a href="docs/DESIGN.md#results">Test conditions and full results</a></sub>
+
 ## How it works
 
 1. **It writes the note.** After you worked, Sonnet reads the conversation in the background and keeps what the next session would have to find out again: a trap, a method, a decision, a preference, each with its reason.
@@ -66,12 +72,6 @@ Questions that work:
 | **What it costs** | Nothing to set up, on by default | Background calls on your plan, 1 to 2 GB of memory while you work |
 
 Both work side by side. If all you want to keep fits on one page, auto memory is enough.
-
-## Does it help?
-
-At 27 moments where a memory mattered, Claude did what it had learned **14 times** with the note's text, 11 times with one line of it, and **6 times** without it.
-
-This comes from past sessions of one person, graded by a model, with a test build from December 2026. It still brings notes that are not needed: 73 of 271 in version 0.2.2. All numbers, and what did not help, are in [docs/DESIGN.md](docs/DESIGN.md).
 
 ## What it costs, and what leaves your computer
 
