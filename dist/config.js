@@ -73,16 +73,16 @@ export function resolveRequestedEmbeddingModel() {
     return DEFAULT_EMBEDDING_MODEL;
 }
 /** A path from the settings, where "~" is not replaced by a shell. */
-function fromEnv(name) {
-    return process.env[name]?.replace(/^~(?=$|[\\/])/, homedir());
+function withHome(path) {
+    return path?.replace(/^~(?=$|[\\/])/, homedir());
 }
 export const CONFIG = {
-    get home() { return fromEnv("OMM_HOME") || join(homedir(), ".oh-my-mem"); },
-    get dbPath() { return fromEnv("OMM_TALKS_DB") || join(this.home, "talks.db"); },
+    get home() { return withHome(process.env.OMM_HOME) || join(homedir(), ".oh-my-mem"); },
+    get dbPath() { return withHome(process.env.OMM_TALKS_DB) || join(this.home, "talks.db"); },
     /** Written by the Python half; see docs/DATA.md. */
     get memoryDb() { return join(this.home, "memory.db"); },
     /** Outside the plugin folder, which is a new one after every update. */
-    get modelsDir() { return fromEnv("OMM_MODELS_DIR") || join(this.home, "models"); },
+    get modelsDir() { return withHome(process.env.OMM_MODELS_DIR) || join(this.home, "models"); },
     /** The database of lore, the plugin that this one takes the place of. */
     get loreDb() { return process.env.LORE_DB || join(process.env.LORE_DIR || join(homedir(), ".lore"), "lore.db"); },
     get claudeProjectsDir() { return process.env.CLAUDE_PROJECTS_DIR || join(homedir(), ".claude", "projects"); },

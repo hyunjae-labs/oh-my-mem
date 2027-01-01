@@ -3,6 +3,7 @@ in one of them applies now. The search alone cannot tell that from the same topi
 It gets text only and has no tools, and answers with a number.
 
 Which model is the plugin's option gate_model: a Claude model on the user's plan, or one at OpenRouter.
+Claude Code gives options to hooks as CLAUDE_PLUGIN_OPTION_<NAME>. Their names are written out, so a reader can see what is read.
 """
 import json
 import os
@@ -27,14 +28,9 @@ Answer with JSON only, one number for each note in their order: {"fit": [1, 2, 0
 EFFORT = "medium"   # finds a little more than low, at about the same price
 
 
-def option(name):
-    """An option of this plugin (userConfig in plugin.json), as Claude Code passes it to hooks."""
-    return (os.environ.get("CLAUDE_PLUGIN_OPTION_" + name.upper()) or "").strip()
-
-
 def model():
     """Who decides: a Claude model, "maker/model" at OpenRouter, or 0 for nobody."""
-    return (os.environ.get("OMM_GATE") or "").strip() or option("gate_model") or CLAUDE
+    return (os.environ.get("OMM_GATE") or "").strip() or (os.environ.get("CLAUDE_PLUGIN_OPTION_GATE_MODEL") or "").strip() or CLAUDE
 
 
 def wanted():
@@ -104,7 +100,7 @@ def ask_openrouter(name, text):
 
 def _key():
     """The option openrouter_key. Claude Code keeps it with its own credentials and gives it to the hooks."""
-    value = option("openrouter_key")
+    value = (os.environ.get("CLAUDE_PLUGIN_OPTION_OPENROUTER_KEY") or "").strip()
     if not value:
         raise NoAnswer("no OpenRouter key")
     return value
