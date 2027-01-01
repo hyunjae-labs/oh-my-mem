@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>oh-my-mem: 나는 잊어도, 내 Claude는 기억합니다</title>
-<meta name="description" content="oh-my-mem은 Claude Code에 사라지지 않는 기억을 만들어 줍니다. 스스로 배우고 필요한 순간에 먼저 떠올려서, 어느 세션을 열어도 멈춘 곳에서 바로 이어집니다. 무료 오픈소스입니다.">
+<meta name="description" content="oh-my-mem은 Claude Code에 사라지지 않는 기억을 만들어 줍니다. 오늘 알아낸 것이 다음 세션에도 그대로 이어져서, 언제나 멈춘 곳에서 다시 시작합니다. 무료 오픈소스입니다.">
 <link rel="canonical" href="https://oh-my-mem.com/ko">
 <link rel="alternate" hreflang="en" href="https://oh-my-mem.com/">
 <link rel="alternate" hreflang="ko" href="https://oh-my-mem.com/ko">
 <link rel="alternate" hreflang="x-default" href="https://oh-my-mem.com/">
 <meta property="og:site_name" content="oh-my-mem">
 <meta property="og:title" content="oh-my-mem: 나는 잊어도, 내 Claude는 기억합니다">
-<meta property="og:description" content="oh-my-mem은 Claude Code에 사라지지 않는 기억을 만들어 줍니다. 스스로 배우고 필요한 순간에 먼저 떠올려서, 어느 세션을 열어도 멈춘 곳에서 바로 이어집니다. 무료 오픈소스입니다.">
+<meta property="og:description" content="oh-my-mem은 Claude Code에 사라지지 않는 기억을 만들어 줍니다. 오늘 알아낸 것이 다음 세션에도 그대로 이어져서, 언제나 멈춘 곳에서 다시 시작합니다. 무료 오픈소스입니다.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://oh-my-mem.com/ko">
 <meta property="og:image" content="https://oh-my-mem.com/og-ko.png">
@@ -26,12 +26,12 @@
 <body class="ko">
 <header class="hero"><nav class="in" aria-label="주 메뉴"><a class="name" href="/ko">oh-my-mem</a><a class="d" href="/ko#how">작동 방식</a><a class="d" href="/ko#data">내 데이터</a><a class="d" href="https://github.com/hyunjae-labs/oh-my-mem">GitHub</a><a href="/" lang="en" hreflang="en">English</a><a class="btn small" href="/ko#install">설치하기</a></nav>
 <div class="in stage">
-<div class="say"><h1>나는 잊어도,<br>내 Claude는<br>기억합니다</h1><p>oh-my-mem은 Claude Code에 사라지지 않는 기억을 만들어 줍니다. 스스로 배우고 필요한 순간에 먼저 떠올려서, 어느 세션을 열어도 멈춘 곳에서 바로 이어집니다.</p>
+<div class="say"><h1>나는 잊어도,<br>내 Claude는<br>기억합니다</h1><p>oh-my-mem은 Claude Code에 사라지지 않는 기억을 만들어 줍니다. 오늘 알아낸 것이 다음 세션에도 이어져서, 언제나 멈춘 곳에서 다시 시작합니다.</p>
 <div class="cta"><a class="btn" href="#install">명령 한 줄로 설치하기</a><a class="txt" href="#film">18초 영상 보기</a></div></div>
 <div class="scenes"><p class="bar">예시로 보는 세 장면</p><ol>
 <li><h2>월요일</h2><p>배포가 자꾸 실패합니다. Claude와 한참 찾아보니 먼저 동기화를 해야 했습니다. 해결하고 창을 닫습니다.</p><p class="err">error: push refused (E417)</p></li>
-<li><h2>창을 닫은 뒤</h2><p>oh-my-mem이 그 대화를 혼자 다시 읽고 기억해 둡니다. 아무도 시키지 않았습니다.</p><p class="sheet">여기는 배포 전에 동기화부터</p></li>
-<li><h2>3주 뒤, 새 대화</h2><p>나는 잊었는데, Claude가 먼저 떠올립니다.</p><p class="u">배포해 줘</p><p class="c">동기화부터 할게요. 지난번에 빠뜨려서 배포가 거절됐어요.</p></li>
+<li><h2>창을 닫은 뒤</h2><p>그날 알아낸 것이 기억으로 남습니다.</p><p class="sheet">여기는 배포 전에 동기화부터</p></li>
+<li><h2>3주 뒤, 새 대화</h2><p>나는 잊었어도 Claude는 그때 일을 기억하고, 동기화부터 챙깁니다.</p><p class="u">배포해 줘</p><p class="c">동기화부터 할게요. 지난번에 빠뜨려서 배포가 거절됐어요.</p></li>
 </ol><p class="bar">이해를 돕기 위해 꾸민 장면입니다. 실제로 찍은 영상은 아래에 있습니다.</p></div>
 </div></header>
 <main>
@@ -48,12 +48,12 @@
 </div></section>
 
 <section class="how" id="how"><div class="in">
-<h2>시키지 않아도 먼저 움직입니다</h2>
-<div class="step"><div><h3>스스로 배웁니다</h3><p>일이 끝나면 뒤에서 대화를 돌아보고 결정한 이유, 겪은 함정, 해결한 방법, 내 취향을 남깁니다. “기억해”라고 말할 필요도, 손봐야 할 파일도 없습니다.</p></div>
+<h2>함께 알아낸 것이 내 것으로 쌓입니다</h2>
+<div class="step"><div><h3>일할수록 쌓입니다</h3><p>결정한 이유, 겪은 함정, 해결한 방법, 내 취향. 대화에서 알아낸 것이 기억으로 남습니다. 대화가 끝나면 Sonnet이 백그라운드에서 읽고 정리하므로, 따로 적거나 손볼 파일이 없습니다.</p></div>
 <div class="pic p1" aria-hidden="true"><div class="chat"><p class="u">큐는 Redis로 할까, Postgres로 할까?</p><p>Postgres로도 됩니다. Redis를 쓰면 돌볼 서버가 하나 더 늘어요.</p><p class="u">그럼 Postgres로 가자</p></div><div class="sheet"><small>이 대화에서 배운 것</small>큐는 Postgres로 만들 것. Redis는 돌볼 서버가 하나 더 늘어서 쓰지 않기로 함</div></div></div>
-<div class="step"><div><h3>일하는 동안 지켜봅니다</h3><p>메시지를 보낼 때마다, 작업이 한 단계 끝날 때마다 지금 하는 일을 그동안 배운 것과 견줍니다. 맞는 기억이 있으면 지금 정말 필요한지 한 번 더 확인합니다.</p></div>
+<div class="step"><div><h3>필요할 때 이어집니다</h3><p>보낸 메시지와 지금 하는 작업을 그동안 알아낸 것과 견줍니다. 맞는 기억이 있으면 지금 정말 도움이 되는지 Sonnet이 한 번 더 확인합니다.</p></div>
 <div class="pic p2" aria-hidden="true"><p>장바구니 화면 고치기</p><p>테스트 돌리기</p><p class="hit">알림 보내는 큐 만들기<span>전에 정한 일</span></p></div></div>
-<div class="step"><div><h3>먼저 꺼내 줍니다</h3><p>묻지 않아도, 찾아보라고 하지 않아도 그 순간 Claude에게 필요한 기억이 떠오릅니다. 명령 100번에 두 번쯤이고, 나머지 시간에는 조용합니다.</p></div>
+<div class="step"><div><h3>아는 데서부터 시작합니다</h3><p>기억은 내 메시지나 명령의 결과와 함께 Claude에게 전해지고, 이미 아는 것에서부터 일이 이어집니다. 명령 100번에 두 번쯤이라 일을 방해하지 않습니다.</p></div>
 <div class="pic p3" aria-hidden="true"><div class="win"><p class="u">알림 보내는 큐 만들어 줘</p><div class="sheet"><small>지난달 대화에서 떠올린 기억</small>큐는 Postgres로 만들 것. Redis는 돌볼 서버가 하나 더 늘어서 쓰지 않기로 함</div><p>Postgres로 만들게요. 지난달에 Redis는 안 쓰기로 하셨어요.</p></div></div></div>
 </div></section>
 
