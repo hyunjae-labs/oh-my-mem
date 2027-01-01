@@ -1,10 +1,10 @@
-"""Before a call that changes something: when a model says that a note applies to it, the call is held once,
-so that Claude reads the note first. What a hook adds to a call without holding it is read only with its
-result, when the mistake has been made.
+"""Before a call that changes something: when a model says that the call must not run as it stands because of
+a note, it is held once, so that Claude reads the note first. What a hook adds to a call without holding it is
+read only with its result, when the mistake has been made.
 
-Nothing is held without the model's yes, no note holds twice, and a call that is sent again runs. When the
-answer takes longer than WAIT, or anything fails, the call runs, and the note comes with a later result as
-before (_omm_watch.step).
+A held call costs a whole request more, so a note that only fits the topic, or that the call already follows,
+holds nothing and comes with the result. No note holds twice, and a call that is sent again runs. When the
+answer takes longer than WAIT, or anything fails, the call runs (_omm_watch.step then goes on as before).
 
 stdlib only, Python 3.8+.
 """
@@ -19,11 +19,11 @@ import _omm_core as core
 
 WAIT = 8            # seconds for the model; the hook has more than that (hooks.json)
 LONGEST = 12000     # characters of a call: Claude has to write a held one again
+SEEN = 6000         # characters of it that the model sees
 TOOLS = ("Bash", "PowerShell", "Edit", "MultiEdit", "Write", "NotebookEdit")
 
-HERE = ("## From earlier work, about the call you are about to make (oh-my-mem)\n"
-        "It has not run yet, so that you can read this NOTE first. When the note changes what to do, do that instead. When it "
-        "does not, send the same call again: it runs, as no note holds a call twice.\n")
+HERE = ("## From earlier work (oh-my-mem): this call has not run yet\n"
+        "Go by this NOTE first. If it changes nothing, send the same call again: it runs, as no note holds a call twice.\n")
 
 # Programs that only look, and words after any program that make it look ("git status", "gh pr view")
 _LOOKS = set("ls cat head tail grep egrep fgrep rg find fd which type file less more tree pwd wc stat du df echo printf date ps whoami id uname printenv "
@@ -113,19 +113,12 @@ def before(dirs, session_id, data):
         return ""
     with index.Memory(wait=.5) as memory:
         found = watch.find(memory, dirs, session, data, session.data.get("calls", 0) + 1)
-        fits = {i for o, i in found.odds if o >= watch.UNCLEAR and i not in session.data.get("held_by", ())}
-        chosen = session.picked(fits)
-        if not chosen and fits:
-            asking = watch.ask(memory, session, data, found)
-            if asking:  # a yes to a note further down the list counts too: the model saw it beside this very call
-                fits.update(session.data["asking"][-1][1])
-                fits.difference_update(session.data.get("held_by", ()))
-            else:
-                asking = _asked_before(session, found.odds[0][1])
-            session.save()  # a call at the same time must not ask again
-            if asking and _answered(asking):
-                chosen = session.picked(fits)
-        if not chosen:
+        asking = watch.ask(memory, session, data, found, call=_whole(given))
+        if not asking:
+            return ""
+        session.save()  # a call at the same time must not ask again
+        chosen = session.picked(hold=True) if _answered(asking) else None
+        if not chosen or chosen in session.data.get("held_by", ()):
             return ""
         note = memory.get([chosen])[0]
     session = give.Session(session_id)  # another hook may have written while this one waited
@@ -137,9 +130,10 @@ def before(dirs, session_id, data):
     return watch.show(note, dirs, HERE)
 
 
-def _asked_before(session, note_id):
-    """The question about a note that an earlier call started, while it has no answer yet."""
-    return next((path for path, ids in reversed(session.data.get("asking", [])) if note_id in ids and os.path.exists(path)), None)
+def _whole(given):
+    """A call as the model sees it that decides whether it has to wait: what it already does often stands far down."""
+    text = "\n".join("%s: %s" % (k, v) for k, v in given.items())
+    return text if len(text) <= SEEN else text[:SEEN * 2 // 3] + "\n[...]\n" + text[-SEEN // 3:]
 
 
 def _answered(path):

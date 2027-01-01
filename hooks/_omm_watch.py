@@ -128,6 +128,19 @@ def show(note, dirs, here=HERE):
     return here + "- NOTE %s: %s → %s%s" % (dirs.label(note["path"]), note["desc"][:200], beginning(note), " (%s)" % note["date"] if note["date"] else "")
 
 
+def _opened(session, text):
+    """Claude reads notes itself: what it has seen need not be shown again."""
+    import _omm_index as index
+    if ".md" not in text:
+        return
+    with index.Memory(wait=.5) as memory:
+        seen = {r["id"]: r["hash"] for r in memory.db.execute("SELECT id, hash, path FROM records WHERE kind = 'note'")
+                if r["path"] and plain(os.path.basename(r["path"])) in text}
+    if seen:
+        session.data.setdefault("shown", {}).update(seen)
+        session.save()
+
+
 def _may_ask(last, now, clear):
     """``last``: [call, whether it was a clear case] of the last question about a note, a number before 0.2.2. A note
     that was refused a little early is often the right one some steps later."""
@@ -154,19 +167,20 @@ def find(memory, dirs, session, data, call):
     return Found(call, entries, hashes, open_, [(o, i) for o, i in weigh(memory, query, clues, near) if i in open_] if clues is not None else [])
 
 
-def ask(memory, session, data, found, but=None):
-    """Have the model look at the best notes in the background. The path of the question, or None when there is none."""
+def ask(memory, session, data, found, but=None, call=""):
+    """Have the model look at the best notes in the background. The path of the question, or None when there is none.
+    ``call``: see _omm_gate.start; a note that waits to be shown is asked about once more then, beside this very call."""
     import _omm_doing as doing
     import _omm_gate as gate
-    asked = session.data.setdefault("asked", {})
-    some = [(o, i) for o, i in found.odds if i != but and _may_ask(asked.get(i), found.call, o >= CLEAR)][:CANDIDATES]
+    asked, waiting = session.data.setdefault("asked", {}), session.waiting() if call else ()
+    some = [(o, i) for o, i in found.odds if i != but and (_may_ask(asked.get(i), found.call, o >= CLEAR) or call and i in waiting)][:CANDIDATES]
     if not some or some[0][0] < UNCLEAR:
         return None
     some = [(o, i) for o, i in some if o >= LEAST]
     notes = memory.get([i for _, i in some])
     asked.update((i, [found.call, o >= CLEAR]) for o, i in some)
     path = gate.start(session, doing.story(found.entries, data.get("tool_use_id")),
-                      [(r["id"], "%s → %s" % (r["desc"][:260], beginning(r))) for r in notes], some[0][0] >= CLEAR)
+                      [(r["id"], "%s → %s" % (r["desc"][:260], beginning(r))) for r in notes], some[0][0] >= CLEAR, call)
     session.data["asking"] = (session.data.get("asking", []) + [[path, [i for _, i in some]]])[-5:]
     return path
 
@@ -175,11 +189,15 @@ def step(dirs, session_id, data):
     """The text to put beside a tool call, or "". ``data``: what Claude Code tells a PostToolUse hook."""
     import _omm_index as index
     tool, given = data.get("tool_name"), data.get("tool_input")
-    if is_own(tool, call_text(tool, given)) or not os.path.exists(index.path()):
+    text = call_text(tool, given)
+    if not os.path.exists(index.path()):
         return ""
     import _omm_gate as gate
     import _omm_give as give
     session = give.Session(session_id)
+    if is_own(tool, text):
+        _opened(session, text)
+        return ""
     session.data["calls"] = session.data.get("calls", 0) + 1
     with index.Memory(wait=.5) as memory:
         found = find(memory, dirs, session, data, session.data["calls"])

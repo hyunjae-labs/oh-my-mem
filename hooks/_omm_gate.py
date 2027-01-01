@@ -22,6 +22,8 @@ RULE = """You watch a coding assistant at work. A search found up to three notes
 0 = another matter.
 Name to yourself the sentence of the note that applies, and the step it changes. When you find none, it is not a 2. Often no note is a 2.
 Answer with JSON only, one number for each note in their order: {"fit": [1, 2, 0]}"""
+BEFORE = RULE.replace('Decide for each whether it should be shown now.', 'Decide for each whether it should be shown, and whether the step has to wait for it.').replace("2 = something", """3 = the step must not run as it stands below under THE CALL: it would run into the trap of the note, or it lacks a step, setting, check or limit that the note wants before or in it, or it goes against a wish of the user. You can say what would be different in the call, or done before it. It is no 3 when the call already does what the note says, when nothing goes wrong if the note is read right after the call, or when you only suspect that it might matter.
+2 = something""").replace("When you find none, it is not a 2. Often no note is a 2.", "When you find none, it is not a 2. Often no note is a 2, and a 3 is rare.")
 EFFORT = "medium"   # finds a little more than low, at about the same price
 
 
@@ -36,14 +38,15 @@ def wanted():
     return model().lower() not in ("0", "off", "none") and not give.is_scripted()
 
 
-def start(session, story, notes, sure=False):
+def start(session, story, notes, sure=False, call=""):
     """Ask about these notes [(id, text)] in the background; returns the file of the question, which goes when it
-    is settled. ``sure``: the search is sure of the first one, so it is shown when nobody answers."""
+    is settled. ``sure``: the search is sure of the first one, so it is shown when nobody answers.
+    ``call``: the whole of a call that waits for the answer: the model also says whether it has to be held."""
     folder = os.path.dirname(session.file)
     os.makedirs(folder, exist_ok=True)
     fd, path = tempfile.mkstemp(dir=folder, suffix=".ask")
     with os.fdopen(fd, "w", encoding="utf-8") as f:
-        json.dump({"to": session.picked_file(os.path.basename(path)[:-4]), "story": story, "notes": notes, "sure": sure}, f, ensure_ascii=False)
+        json.dump({"to": session.picked_file(os.path.basename(path)[:-4]), "story": story, "notes": notes, "sure": sure, "call": call}, f, ensure_ascii=False)
     core.start_detached([sys.executable, os.path.abspath(__file__), path])
     return path
 
@@ -60,32 +63,36 @@ def main(path):
 def _settle(q):
     notes = "\n".join("%d. %s" % (n + 1, text) for n, (_, text) in enumerate(q["notes"]))
     try:
-        fits = _fits(decide("%s\n\nNOTES:\n%s" % (q["story"], notes)))
+        call = "\n\nTHE CALL:\n%s" % q["call"] if q["call"] else ""
+        fits = _fits(decide("%s%s\n\nNOTES:\n%s" % (q["story"], call, notes), BEFORE if call else RULE))
     except Exception:  # the command is missing, offline, or the plan is used up
         fits = None
     if fits is None and q["sure"]:
-        _write(q["to"], [q["notes"][0][0], False])  # nobody said yes: it may be shown, but holds nothing (_omm_hold)
-    elif fits and 2 in fits[:len(q["notes"])]:
-        _write(q["to"], q["notes"][fits.index(2)][0])
+        _write(q["to"], q["notes"][0][0])
+    elif fits:
+        best = max(fits[:len(q["notes"])], default=0)
+        if best >= 2:
+            note = q["notes"][fits.index(best)][0]
+            _write(q["to"], [note, "hold"] if best > 2 and q["call"] else note)
 
 
-def decide(text):
+def decide(text, rule=RULE):
     """The model's answer."""
     name = model()
     if "/" in name:
         if time.time() - trouble().get("at", 0) >= REST:
             try:
-                answer = _elsewhere(name, text)
+                answer = _elsewhere(name, text, rule)
                 _forget_trouble()
                 return answer
             except Exception as e:
                 _write(_trouble_file(), dict(trouble(), at=time.time(), model=name, why=_why(e)))
         name = CLAUDE
     import _omm_worker as worker  # large, and only needed here
-    return worker.default_runner(text, name, timeout=SECONDS, system=RULE, effort=EFFORT)
+    return worker.default_runner(text, name, timeout=SECONDS, system=rule, effort=EFFORT)
 
 
-def _elsewhere(name, text):
+def _elsewhere(name, text, rule):
     """The copy for Anthropic's directory comes without _omm_openrouter (.github/directory/build.py)."""
     try:
         import _omm_openrouter as openrouter
@@ -93,7 +100,7 @@ def _elsewhere(name, text):
         raise NoAnswer("this version of the plugin only asks Claude models")
     if not openrouter.key():
         raise NoAnswer("no OpenRouter key")
-    answer = openrouter.ask(name, RULE, text)
+    answer = openrouter.ask(name, rule, text)
     if _fits(answer) is None:
         raise NoAnswer("no numbers in its answer")
     return answer

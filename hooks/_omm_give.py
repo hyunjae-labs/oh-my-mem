@@ -105,9 +105,9 @@ class Session:
     def picked_file(self, name=""):
         return self.file[:-5] + ("." + name if name else "") + ".picked"
 
-    def picked(self, among=None):
+    def picked(self, hold=False):
         """The id of a note that a model picked, the oldest first, or None. Each question has its own file,
-        as several can run at once. ``among``: only one of these, and only with the model's yes; the rest stays."""
+        as several can run at once. ``hold``: only one that the call has to wait for; the rest stays."""
         found = []
         for path in glob.glob(glob.escape(self.file[:-5]) + ".*picked"):
             try:
@@ -118,14 +118,26 @@ class Session:
             try:
                 with open(path, encoding="utf-8") as f:
                     picked = json.load(f)
-                picked, yes = picked if isinstance(picked, list) else (picked, True)
-                if among is not None and not (yes and picked in among):
+                picked, held = picked if isinstance(picked, list) else (picked, "")
+                if hold and not held:
                     continue
                 os.remove(path)
                 return picked
             except (OSError, ValueError):
                 pass
         return None
+
+    def waiting(self):
+        """The ids of the notes that a model picked and that were not shown yet, or that it is looking at."""
+        out = {i for path, ids in self.data.get("asking", []) if path and os.path.exists(path) for i in ids}
+        for path in glob.glob(glob.escape(self.file[:-5]) + ".*picked"):
+            try:
+                with open(path, encoding="utf-8") as f:
+                    picked = json.load(f)
+                out.add(picked[0] if isinstance(picked, list) else picked)
+            except (OSError, ValueError):
+                pass
+        return out
 
     def was_told(self, memory):
         told = self.data["told"]

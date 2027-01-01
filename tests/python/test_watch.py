@@ -98,7 +98,7 @@ class Step(Base):
     def test_clues_and_meaning_need_each_other(self):
         note, asked = "shared/npm-publish-rules", []
         with mock.patch.dict(os.environ, OMM_GATE="sonnet", CLAUDE_CODE_ENTRYPOINT="cli"), \
-                mock.patch.object(gate, "start", lambda session, story, notes, sure: asked.append([n[0] for n in notes])):
+                mock.patch.object(gate, "start", lambda session, story, notes, sure, call: asked.append([n[0] for n in notes])):
             self.assertEqual(self.step("make release", near={note: watch.USUAL + 4 * watch.SPREAD}), "")  # close, but no clue
             self.assertEqual(asked, [])
             self.assertEqual(self.step("make release", near={note: watch.USUAL + 8 * watch.SPREAD}), "")  # very close: worth a question
@@ -112,7 +112,7 @@ class Step(Base):
     def test_a_clear_match_waits_for_the_model_too(self):
         asked = []
         with mock.patch.dict(os.environ, OMM_GATE="sonnet", CLAUDE_CODE_ENTRYPOINT="cli"), \
-                mock.patch.object(gate, "start", lambda session, story, notes, sure: asked.append((notes, sure))):
+                mock.patch.object(gate, "start", lambda session, story, notes, sure, call: asked.append((notes, sure))):
             self.assertEqual(self.step("npm publish --provenance 1"), "")
             self.assertEqual(self.step("npm publish --provenance 2"), "")  # not asked again so soon
         self.assertEqual(len(asked), 1)

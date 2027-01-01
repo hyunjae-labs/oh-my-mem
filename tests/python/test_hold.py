@@ -51,7 +51,7 @@ class Hold(test_watch.Base):
             self.addCleanup(patch.stop)
         self.asked = []
 
-    def before(self, command="npm publish --provenance 1", answer='{"fit": [2]}', session="s", tool="Bash", given=None, close=True, **data):
+    def before(self, command="npm publish --provenance 1", answer='{"fit": [3]}', session="s", tool="Bash", given=None, close=True, **data):
         """One call before it runs. ``answer``: what the model says at once; None when it is still thinking."""
         with index.Memory() as memory:
             near = {r[0]: watch.USUAL for r in memory.db.execute("SELECT id FROM records WHERE kind = 'note'")}
@@ -82,6 +82,10 @@ class Hold(test_watch.Base):
         self.assertEqual(self.before(), "")
         self.assertEqual(self.before("npm publish --provenance 9"), "")
 
+    def test_a_note_that_need_not_be_read_first_comes_with_the_result(self):
+        self.assertEqual(self.before(answer='{"fit": [2]}'), "")
+        self.assertIn("Publish from", self.step("npm publish --provenance 1"))
+
     def test_without_a_yes_it_runs(self):
         for n, answer in enumerate(('{"fit": [1]}', "no idea", OSError("offline"))):
             self.assertEqual(self.before(answer=answer, session="n%d" % n), "", answer)
@@ -101,15 +105,41 @@ class Hold(test_watch.Base):
         self.memory.follow_notes(self.dirs)
         self.cue("shared/npm-login", ["npm whoami"])
         with mock.patch.object(watch, "LEAST", -9):
-            self.assertIn("Use the token.", self.before(answer='{"fit": [0, 2]}'))
+            self.assertIn("Use the token.", self.before(answer='{"fit": [0, 3]}'))
 
-    def test_an_answer_that_was_asked_for_by_an_earlier_call(self):
-        session = give.Session("e")
+    def test_a_note_that_waits_to_be_shown_is_asked_about_beside_the_call(self):
+        for name, later in (("answered", True), ("still looking", False)):
+            session = give.Session(name)
+            session.data["asked"] = {NOTE: [0, True]}
+            if not later:
+                open_question = Path(self.base / "q.ask")
+                open_question.write_text("")
+                session.data["asking"] = [[str(open_question), [NOTE]]]
+            session.save()
+            if later:
+                Path(session.picked_file()).write_text(json.dumps(NOTE))
+            self.assertTrue(self.before(session=name), name)
+        session = give.Session("refused")
+        session.data["asked"] = {NOTE: [0, True]}
         session.save()
-        Path(session.picked_file()).write_text(json.dumps(NOTE))
-        self.assertEqual(self.before("make tea", session="e", close=False), "")  # not about this call: it stays for the result
-        self.assertTrue(self.before(session="e"))
+        self.assertEqual(self.before(session="refused"), "")
+
+    def test_a_note_that_claude_opened_is_not_shown_again(self):
+        self.step("sed -n 1,40p ~/.oh-my-mem/shared/npm-publish-rules.md")
+        self.assertEqual(self.before(), "")
+        self.assertEqual(self.step("npm publish --provenance 1"), "")
         self.assertEqual(self.asked, [])
+
+    def test_the_model_sees_the_whole_call_and_another_question(self):
+        with mock.patch.object(gate, "decide", side_effect=['{"fit": [3]}']) as decide, mock.patch.object(gate.core, "start_detached", lambda cmd, **_: gate.main(cmd[-1])), \
+                mock.patch.object(near_, "ask", lambda *_: {NOTE: watch.USUAL + 4 * watch.SPREAD}):
+            self.assertTrue(hold.before(self.dirs, "w", {"tool_name": "Bash", "tool_input": {"command": "npm publish --provenance " + "x" * 900 + " --tag next"}, "tool_use_id": "t"}))
+        text, rule = decide.call_args[0]
+        self.assertIn("THE CALL:\ncommand: npm publish", text)
+        self.assertIn("--tag next", text)
+        self.assertEqual(rule, gate.BEFORE)
+        self.assertIn("3 = the step must not run", rule)
+        self.assertLess(len(hold._whole({"a": "x" * 11000})), hold.SEEN + 50)
 
     def test_what_is_never_held(self):
         for name, given in (("looks", {"command": "npm view x # npm publish --provenance"}), ("long", {"command": "npm publish --provenance " + "x" * hold.LONGEST})):
