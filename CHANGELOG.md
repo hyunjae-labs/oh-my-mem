@@ -2,6 +2,14 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## Unreleased
+
+**Claude starts with what fails again and again on your computer, and gets less text that it does not need.**
+
+- At the start of a conversation come up to five lines about calls that failed in several conversations, and what works instead. They are renewed every three days. A line that something is missing does not forbid to install it, and goes once it is there. `OMM_HABITS=0` turns them off.
+- Three lines at most come with a message instead of five, and none with reports of helpers, notices of the program and messages that come again. In 30 past conversations that was a third less text.
+- When a conversation is resumed, the start text is not given a second time.
+
 ## [0.2.7] - 2027-01-01
 
 **The OpenRouter key goes into the plugin's option.**

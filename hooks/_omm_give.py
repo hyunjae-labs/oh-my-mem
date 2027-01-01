@@ -10,6 +10,7 @@ get nothing.
 stdlib only, Python 3.8+.
 """
 import glob
+import hashlib
 import json
 import os
 import re
@@ -21,7 +22,7 @@ import _omm_core as core
 import _omm_index as index
 import _omm_near as near_
 
-LINES = 5            # records at most for one message
+LINES = 3            # records at most for one message
 # A record's score is what the words give it / (different words of the message) ** LENGTH, and
 # MEANING for every SPREAD that it is closer in meaning than two unrelated texts are (USUAL)
 LENGTH = .4
@@ -50,20 +51,28 @@ _GO = re.compile(r"^(응+|어+|ㅇ+|네+|넵|예|웅|그래|좋아|ㄱ+|고고?|
                  r"|sim|não|obrigad[oa]|vai|avanti|grazie|да|нет|давай|хорошо|продолжай|спасибо)[\s.!~ㅋㅎ?。！？]*$", re.I)
 # A session of a Claude project gets its messages wrapped, with what others wrote around them
 _WRAPPED = re.compile(r"^<(?:wake|relay|project_claude_message|coordinator-relay)\b", re.M)
-_NOTICE = "[SYSTEM NOTIFICATION"
+_NOTICE = ("[SYSTEM NOTIFICATION", "Permission granted for ")
+# Nobody asks anything here: the report of a helper, and the program after a restart. From their first word, so that
+# a person who quotes one is not taken for it
+_REPORT = re.compile(r'(?:Another Claude session sent a message:\s*)?<agent-message\b[^>\n]*>\s*\[Subagent hand-back\] ')
+_RESTART = re.compile(r"(?:\[MESSAGE FROM NON-USER SOURCE[^\n]*\n\s*)?(?:<system-reminder>.*?</system-reminder>\s*)?The app was quit while you were working\. Please continue from where you left off\.\s*\Z", re.S)
+# What another Claude wrote, without the sentences that the program puts around it
+_FROM_CLAUDE = re.compile(r"<(cross-session-message|agent-message)\b[^>]*>(.*?)</\1>", re.S)
 _FROM_USER = re.compile(r"<message\b(?=[^>]*\btrust=\"principal\")(?=[^>]*\btrigger=\"true\")[^>]*>(.*?)</message>"
                         r"|<cited\b(?=[^>]*\bauthor=\"user\")[^>]*>(.*?)</cited>", re.S)
-_TAGGED = re.compile(r"<(system-reminder|task-notification|local-command-\w+|command-\w+|bash-\w+)\b.*?(?:</\1>|\Z)", re.S)
+_TAGGED = re.compile(r"<(system-reminder|task-notification|local-command-\w+|command-\w+|bash-\w+|artifact-view-context|system-note)\b.*?(?:</\1>|\Z)", re.S)
 
 
 def message_of(prompt):
     """What the person wrote, without what programs put around it."""
     text = str(prompt or "").strip()
-    if text.startswith(_NOTICE):
+    if text.startswith(_NOTICE) or _REPORT.match(text) or _RESTART.match(text):
         return ""
     wrapped = _WRAPPED.search(text[:3000])  # some have an explanation before them
     if wrapped:
         text = "\n".join((a or b).strip() for a, b in _FROM_USER.findall(text[wrapped.start():]))
+    elif _FROM_CLAUDE.search(text) and _FROM_CLAUDE.search(text).start() < 120:
+        text = "\n".join(inner.strip() for _, inner in _FROM_CLAUDE.findall(text))
     return _TAGGED.sub(" ", text).strip()
 
 
@@ -130,6 +139,16 @@ class Session:
 
     def tell(self, records):
         self.data["told"].update((r["id"], r["hash"]) for r in records)
+
+    def is_repeat(self, message):
+        """Whether a message came before, but for its numbers, and keep it in mind: a timer's, or one that is passed on again.
+        What fits it was told then, and what would come now fits it less each time."""
+        mark = hashlib.sha256(re.sub(r"[\d\s]+", " ", message).encode("utf-8", "replace")).hexdigest()[:16]
+        seen = self.data.setdefault("messages", [])
+        if mark in seen:
+            return True
+        self.data["messages"] = (seen + [mark])[-100:]
+        return False
 
     def forget(self):
         """The conversation was compacted: what it was told may be gone from it."""
@@ -210,19 +229,20 @@ def ask(dirs, session_id, prompt):
     if is_plain(message):
         return ""
     near, session = meaning(message), Session(session_id)
+    again = session.is_repeat(message)
     with index.Memory(wait=1) as memory:
         try:
             memory.follow_notes(dirs)
         except Exception:  # another process writes: the index is only a little old then
             memory.db.rollback()
         found, held = weigh(memory, message, index.project_key(dirs.project), session.was_told(memory), near)
+    if again:  # only what has changed since it was told
+        found, held = [r for r in found if r["id"] in session.data["told"]], None
     if held:
         _ask_about(session, message, held)
-    if not found:
-        return ""
     session.tell(found)
     session.save()
-    return FIT + lines(found, dirs)
+    return FIT + lines(found, dirs) if found else ""
 
 
 def _ask_about(session, message, note):

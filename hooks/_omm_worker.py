@@ -1364,6 +1364,11 @@ def run_worker(project, session_id="", transcript_path="", runner=None, model=No
                     _omm_tidy.run(project)
                 except (OSError, ValueError, sqlite3.Error) as e:  # in use: the next run does it
                     log_event(project, "worker: notes not compared yet: %s" % e)
+                try:
+                    import _omm_habits
+                    _omm_habits.run()
+                except (OSError, ValueError, RunnerError) as e:  # offline, or the plan is used up: tomorrow
+                    log_event(project, "worker: repeated failures not read yet: %s" % e)
             try:
                 mark_old_facts()
             except (OSError, sqlite3.Error) as e:  # in use, or no room for the copy: the next run does it
