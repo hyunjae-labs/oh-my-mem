@@ -19,7 +19,6 @@ import _omm_core as core
 
 WAIT = 8            # seconds for the model; the hook has more than that (hooks.json)
 LONGEST = 12000     # characters of a call: Claude has to write a held one again
-SEEN = 6000         # characters of it that the model sees
 TOOLS = ("Bash", "PowerShell", "Edit", "MultiEdit", "Write", "NotebookEdit")
 
 HERE = ("## From earlier work (oh-my-mem): this call has not run yet\n"
@@ -113,7 +112,7 @@ def before(dirs, session_id, data):
         return ""
     with index.Memory(wait=.5) as memory:
         found = watch.find(memory, dirs, session, data, session.data.get("calls", 0) + 1)
-        asking = watch.ask(memory, session, data, found, call=_whole(given))
+        asking = watch.ask(memory, session, data, found, call="\n".join("%s: %s" % (k, v) for k, v in given.items()))
         if not asking:
             return ""
         session.save()  # a call at the same time must not ask again
@@ -128,12 +127,6 @@ def before(dirs, session_id, data):
     session.tell([note])
     session.save()  # first: a call that is held without being remembered could be held for ever
     return watch.show(note, dirs, HERE)
-
-
-def _whole(given):
-    """A call as the model sees it that decides whether it has to wait: what it already does often stands far down."""
-    text = "\n".join("%s: %s" % (k, v) for k, v in given.items())
-    return text if len(text) <= SEEN else text[:SEEN * 2 // 3] + "\n[...]\n" + text[-SEEN // 3:]
 
 
 def _answered(path):

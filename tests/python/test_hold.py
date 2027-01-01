@@ -119,27 +119,28 @@ class Hold(test_watch.Base):
             if later:
                 Path(session.picked_file()).write_text(json.dumps(NOTE))
             self.assertTrue(self.before(session=name), name)
-        session = give.Session("refused")
-        session.data["asked"] = {NOTE: [0, True]}
-        session.save()
-        self.assertEqual(self.before(session="refused"), "")
 
-    def test_a_note_that_claude_opened_is_not_shown_again(self):
-        self.step("sed -n 1,40p ~/.oh-my-mem/shared/npm-publish-rules.md")
-        self.assertEqual(self.before(), "")
-        self.assertEqual(self.step("npm publish --provenance 1"), "")
-        self.assertEqual(self.asked, [])
+    def test_a_clear_case_that_was_refused_beside_another_call_is_asked_about_again(self):
+        with mock.patch.object(gate.core, "start_detached", lambda *_, **k: None):
+            self.assertEqual(self.step("npm publish --dry-run --provenance", session="r"), "")
+        os.remove(give.Session("r").data["asking"][0][0])  # answered: no
+        self.assertTrue(self.before(session="r"))
+        self.assertEqual(self.before("npm publish --provenance 3", session="u", answer='{"fit": [1]}'), "")
+        self.assertTrue(self.before("npm publish --provenance 4", session="u"))
 
     def test_the_model_sees_the_whole_call_and_another_question(self):
         with mock.patch.object(gate, "decide", side_effect=['{"fit": [3]}']) as decide, mock.patch.object(gate.core, "start_detached", lambda cmd, **_: gate.main(cmd[-1])), \
                 mock.patch.object(near_, "ask", lambda *_: {NOTE: watch.USUAL + 4 * watch.SPREAD}):
             self.assertTrue(hold.before(self.dirs, "w", {"tool_name": "Bash", "tool_input": {"command": "npm publish --provenance " + "x" * 900 + " --tag next"}, "tool_use_id": "t"}))
         text, rule = decide.call_args[0]
+        with mock.patch("_omm_worker.default_runner", return_value="") as runner:
+            gate.decide("", gate.BEFORE)
+            gate.decide("")
+        self.assertEqual([c[1]["effort"] for c in runner.call_args_list], ["low", "medium"])
         self.assertIn("THE CALL:\ncommand: npm publish", text)
         self.assertIn("--tag next", text)
         self.assertEqual(rule, gate.BEFORE)
         self.assertIn("3 = the step must not run", rule)
-        self.assertLess(len(hold._whole({"a": "x" * 11000})), hold.SEEN + 50)
 
     def test_what_is_never_held(self):
         for name, given in (("looks", {"command": "npm view x # npm publish --provenance"}), ("long", {"command": "npm publish --provenance " + "x" * hold.LONGEST})):

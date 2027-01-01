@@ -24,7 +24,8 @@ Name to yourself the sentence of the note that applies, and the step it changes.
 Answer with JSON only, one number for each note in their order: {"fit": [1, 2, 0]}"""
 BEFORE = RULE.replace('Decide for each whether it should be shown now.', 'Decide for each whether it should be shown, and whether the step has to wait for it.').replace("2 = something", """3 = the step must not run as it stands below under THE CALL: it would run into the trap of the note, or it lacks a step, setting, check or limit that the note wants before or in it, or it goes against a wish of the user. You can say what would be different in the call, or done before it. It is no 3 when the call already does what the note says, when nothing goes wrong if the note is read right after the call, or when you only suspect that it might matter.
 2 = something""").replace("When you find none, it is not a 2. Often no note is a 2.", "When you find none, it is not a 2. Often no note is a 2, and a 3 is rare.")
-EFFORT = "medium"   # finds a little more than low, at about the same price
+EFFORT = "medium"   # finds a little more than low, at about the same price ...
+QUICK = "low"       # ... but a call that waits has its answer a second sooner, and the same calls were held
 
 
 def model():
@@ -89,7 +90,7 @@ def decide(text, rule=RULE):
                 _write(_trouble_file(), dict(trouble(), at=time.time(), model=name, why=_why(e)))
         name = CLAUDE
     import _omm_worker as worker  # large, and only needed here
-    return worker.default_runner(text, name, timeout=SECONDS, system=rule, effort=EFFORT)
+    return worker.default_runner(text, name, timeout=SECONDS, system=rule, effort=QUICK if rule is BEFORE else EFFORT)
 
 
 def _elsewhere(name, text, rule):
