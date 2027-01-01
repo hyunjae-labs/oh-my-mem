@@ -12,7 +12,7 @@ Everything is on this computer, in `~/.oh-my-mem/` (`OMM_HOME` moves it).
 | `models/` | Node | the downloaded embedding model, about 400 MB (`OMM_MODELS_DIR` moves it) |
 | `config.json` | Node | `excluded_projects`, `embedding_model` |
 | `run/` | Python | one small file per session: what it was already told and shown; `gate.failed`: why the chosen model at OpenRouter last gave no answer |
-| `habits.json` | Python | up to five lines about what fails again and again, with the kinds of failures they come from |
+| `habits.json` | Python | up to five lines about what fails again and again, and when they were written |
 | `near.sock` | Node | where the process that keeps the embedding model loaded answers the hooks |
 | `<folder of a thread>/.oh-my-mem/claude_project` | Python | the id of the Claude project that the thread belongs to, taken from its first message |
 

@@ -55,7 +55,7 @@ class Count(Base):
         groups = habits.kinds(habits.failures())
         self.assertEqual([len(g) for g in groups], [3])
         text = habits.describe(groups)
-        self.assertIn("KIND 1: 3 conversations, 3 times, last 1 days ago", text)
+        self.assertIn("KIND 1: 3 conversations, 3 times", text)
         self.assertIn("ERROR: (eval):1: defining function based on alias `gs'", text)
         self.assertIn("WORKED: show() { git status; }", text)
 
@@ -122,13 +122,9 @@ class Lines(Base):
 
     def test_written_once_a_week_and_shown(self):
         self.assertEqual(habits.section(), "")
-        self.assertTrue(self.run_('{"lines": [{"line": "zsh: gs is an alias; give a function another name.", "kinds": [1, 9]}]}'))
+        self.assertTrue(self.run_('{"lines": ["zsh: gs is an alias; give a function another name."]}'))
         self.assertEqual(habits.section(), habits.HEAD + "- zsh: gs is an alias; give a function another name.")
-        self.assertEqual(len(habits.load()["lines"][0]["kinds"]), 1)
         self.assertFalse(self.run_("{}"))
-        self.assertTrue(self.run_('{"lines": []}', force=True))
-        self.assertIn("- zsh: gs is an alias", self.asked[0])
-        self.assertIn("gs is an alias", habits.section())  # an empty answer takes nothing away
         with mock.patch.dict(os.environ, OMM_HABITS="0"):
             self.assertEqual(habits.section(), "")
 
@@ -141,19 +137,32 @@ class Lines(Base):
         self.assertIn("nearly all in the project %s" % os.path.realpath("/w/same"), self.asked[0])
 
     def test_no_more_than_fit(self):
-        self.run_(json.dumps({"lines": [{"line": "Line %d." % n} for n in range(9)]}))
+        self.run_(json.dumps({"lines": ["Line %d." % n for n in range(9)]}))
         self.assertEqual(habits.section().count("\n- "), habits.LINES)
 
     def test_at_the_start_of_a_conversation_but_not_when_it_goes_on(self):
-        self.run_('{"lines": [{"line": "Good.", "kinds": [1]}]}')
+        self.run_('{"lines": ["Good."]}')
         for source, there in (("startup", True), ("compact", True), ("resume", False)):
             out = subprocess.run([sys.executable, str(HOOKS / "session_start.py")], input=json.dumps({"session_id": "s", "source": source}), capture_output=True, text=True,
                                  env=dict(os.environ, CLAUDE_PROJECT_DIR=str(self.base)), check=True).stdout
             self.assertEqual("- Good." in out, there, source)
 
+    def test_what_has_been_installed_since_gets_no_line(self):
+        for error in ("zsh:1: command not found: blurb", "sh: 1: blurb: not found", "ModuleNotFoundError: No module named 'no_such_module_x.sub'"):
+            self.assertFalse(habits._is_there_now(error), error)
+        with mock.patch.object(habits.shutil, "which", return_value="/bin/blurb"):
+            self.assertTrue(habits._is_there_now("zsh:1: command not found: blurb"))
+        self.assertTrue(habits._is_there_now("ModuleNotFoundError: No module named 'json.x'"))
+        self.assertFalse(habits._is_there_now("error: unknown option --x"))
+        shutil.rmtree(self.base / "claude")
+        for n in range(3):
+            self.talk("m%d" % n, [("Bash", {"command": "python3 x.py"}, "Exit code 1\nModuleNotFoundError: No module named 'json'", True)], n + 1)
+        self.run_('{"lines": ["json is not installed."]}')
+        self.assertEqual((self.asked, habits.section()), ([], ""))
+
     def test_a_line_with_a_secret_or_too_long_is_left_out(self):
-        self.run_(json.dumps({"lines": [{"line": "Use password: hunter2hunter"}, {"line": "x" * 400}, {"line": "Good."}, "no"]}))
-        self.assertEqual([item["line"] for item in habits.load()["lines"]], ["Good."])
+        self.run_(json.dumps({"lines": ["Use password: hunter2hunter", "x" * 400, "Good.", 7]}))
+        self.assertEqual(habits.load()["lines"], ["Good."])
 
     def test_without_an_answer_it_is_tried_again(self):
         with self.assertRaises(ValueError):
@@ -161,7 +170,7 @@ class Lines(Base):
         self.assertEqual(habits.load()["lines"], [])
         self.assertFalse(self.run_("no idea"))  # not at once
         with mock.patch("time.time", return_value=self.now + 1.1 * DAY):
-            self.assertTrue(self.run_('{"lines": [{"line": "Good."}]}'))
+            self.assertTrue(self.run_('{"lines": ["Good."]}'))
         self.assertFalse(os.path.exists(os.path.join(core.home(), "habits.lock")))
 
     def test_nothing_came_back_no_question(self):
