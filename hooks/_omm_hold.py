@@ -17,8 +17,8 @@ import time
 
 import _omm_core as core
 
-WAIT = 6            # seconds for the model; the hook may take twice as long (hooks.json)
-LONGEST = 2000      # characters of a call: Claude has to write a held one again
+WAIT = 8            # seconds for the model; the hook has more than that (hooks.json)
+LONGEST = 12000     # characters of a call: Claude has to write a held one again
 TOOLS = ("Bash", "PowerShell", "Edit", "MultiEdit", "Write", "NotebookEdit")
 
 HERE = ("## From earlier work, about the call you are about to make (oh-my-mem)\n"
