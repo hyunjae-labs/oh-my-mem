@@ -105,9 +105,9 @@ class Session:
     def picked_file(self, name=""):
         return self.file[:-5] + ("." + name if name else "") + ".picked"
 
-    def picked(self):
+    def picked(self, among=None):
         """The id of a note that a model picked, the oldest first, or None. Each question has its own file,
-        as several can run at once."""
+        as several can run at once. ``among``: only one of these, and only with the model's yes; the rest stays."""
         found = []
         for path in glob.glob(glob.escape(self.file[:-5]) + ".*picked"):
             try:
@@ -118,6 +118,9 @@ class Session:
             try:
                 with open(path, encoding="utf-8") as f:
                     picked = json.load(f)
+                picked, yes = picked if isinstance(picked, list) else (picked, True)
+                if among is not None and not (yes and picked in among):
+                    continue
                 os.remove(path)
                 return picked
             except (OSError, ValueError):

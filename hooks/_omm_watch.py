@@ -6,7 +6,8 @@ clues stand in the call. Clues are the literal strings that a model wrote down o
 matters (_omm_cues, "do"), and the words of its name; one counts while it is rare: few notes share it,
 and few of the last conversations on this computer had it in a tool call. What the search finds goes to
 a model in the background (_omm_gate), which is asked whether something in a note applies now, and
-that note comes with the next call. Without a model a clear case is shown at once. Everything else stays away.
+that note comes with the next call, or before this one when it changes something (_omm_hold). Without a model a clear
+case is shown at once. Everything else stays away.
 
 The weights were learned on practice sessions and checked on others (docs/DESIGN.md).
 
@@ -123,8 +124,8 @@ def beginning(note):
     return text if len(text) <= SHOWN else text[:SHOWN].rsplit(" ", 1)[0] + "…"
 
 
-def show(note, dirs):
-    return HERE + "- NOTE %s: %s → %s%s" % (dirs.label(note["path"]), note["desc"][:200], beginning(note), " (%s)" % note["date"] if note["date"] else "")
+def show(note, dirs, here=HERE):
+    return here + "- NOTE %s: %s → %s%s" % (dirs.label(note["path"]), note["desc"][:200], beginning(note), " (%s)" % note["date"] if note["date"] else "")
 
 
 def _may_ask(last, now, clear):
@@ -134,44 +135,63 @@ def _may_ask(last, now, clear):
     return at is None or now - at >= ASK_AGAIN or clear and not was_clear
 
 
+Found = collections.namedtuple("Found", "call entries hashes open odds")
+
+
+def find(memory, dirs, session, data, call):
+    """The notes that may fit a tool call. ``data``: what Claude Code tells a hook about it; ``call``: its number.
+    hashes: {id: hash} of all notes that count here; open: those not shown yet; odds: [(odds, id)] of these, best first."""
+    import _omm_doing as doing
+    import _omm_near as near_
+    tool, given = data.get("tool_name"), data.get("tool_input")
+    entries = doing.up_to(doing.recent(data.get("agent_transcript_path") or data.get("transcript_path")), data)
+    query = doing.query(tool, given, doing.said_before(entries, data.get("tool_use_id")), str(data.get("error") or ""))
+    near, shown = near_.ask("step", query) or {}, session.data.get("shown", {})
+    hidden = {r[0] for r in memory.db.execute("SELECT id FROM hides WHERE folder = ?", (os.path.realpath(dirs.knowledge),))}
+    hashes = {r["id"]: r["hash"] for r in memory.db.execute("SELECT id, hash FROM records WHERE kind = 'note'") if r["id"] not in hidden}
+    open_ = {i for i, h in hashes.items() if shown.get(i) != h}
+    clues = count_clues(memory.db, plain(call_text(tool, given) + "\n" + query)) if near else None
+    return Found(call, entries, hashes, open_, [(o, i) for o, i in weigh(memory, query, clues, near) if i in open_] if clues is not None else [])
+
+
+def ask(memory, session, data, found, but=None):
+    """Have the model look at the best notes in the background. The path of the question, or None when there is none."""
+    import _omm_doing as doing
+    import _omm_gate as gate
+    asked = session.data.setdefault("asked", {})
+    some = [(o, i) for o, i in found.odds if i != but and _may_ask(asked.get(i), found.call, o >= CLEAR)][:CANDIDATES]
+    if not some or some[0][0] < UNCLEAR:
+        return None
+    some = [(o, i) for o, i in some if o >= LEAST]
+    notes = memory.get([i for _, i in some])
+    asked.update((i, [found.call, o >= CLEAR]) for o, i in some)
+    path = gate.start(session, doing.story(found.entries, data.get("tool_use_id")),
+                      [(r["id"], "%s → %s" % (r["desc"][:260], beginning(r))) for r in notes], some[0][0] >= CLEAR)
+    session.data["asking"] = (session.data.get("asking", []) + [[path, [i for _, i in some]]])[-5:]
+    return path
+
+
 def step(dirs, session_id, data):
     """The text to put beside a tool call, or "". ``data``: what Claude Code tells a PostToolUse hook."""
     import _omm_index as index
     tool, given = data.get("tool_name"), data.get("tool_input")
-    text = call_text(tool, given)
-    if is_own(tool, text) or not os.path.exists(index.path()):
+    if is_own(tool, call_text(tool, given)) or not os.path.exists(index.path()):
         return ""
-    import _omm_doing as doing
     import _omm_gate as gate
     import _omm_give as give
-    import _omm_near as near_
     session = give.Session(session_id)
-    shown, asked = session.data.setdefault("shown", {}), session.data.setdefault("asked", {})
-    session.data["calls"] = now = session.data.get("calls", 0) + 1
-    entries = doing.recent(data.get("agent_transcript_path") or data.get("transcript_path"))
-    query = doing.query(tool, given, doing.said_before(entries, data.get("tool_use_id")), str(data.get("error") or ""))
-    near = near_.ask("step", query) or {}
+    session.data["calls"] = session.data.get("calls", 0) + 1
     with index.Memory(wait=.5) as memory:
-        hidden = {r[0] for r in memory.db.execute("SELECT id FROM hides WHERE folder = ?", (os.path.realpath(dirs.knowledge),))}
-        here = {r["id"]: r["hash"] for r in memory.db.execute("SELECT id, hash FROM records WHERE kind = 'note'") if r["id"] not in hidden}
-        open_ = {i for i, h in here.items() if shown.get(i) != h}
-        clues = count_clues(memory.db, plain(text + "\n" + query)) if near else None
-        odds = [(o, i) for o, i in weigh(memory, query, clues, near) if i in open_] if clues is not None else []
+        found = find(memory, dirs, session, data, session.data["calls"])
         pick = session.picked()
-        chosen = pick if pick in open_ else None
-        if not gate.wanted():
-            chosen = odds[0][1] if odds and odds[0][0] >= CLEAR else chosen
-        else:
-            some = [(o, i) for o, i in odds if i != chosen and _may_ask(asked.get(i), now, o >= CLEAR)][:CANDIDATES]
-            if some and some[0][0] >= UNCLEAR:
-                some = [(o, i) for o, i in some if o >= LEAST]
-                notes = memory.get([i for _, i in some])
-                asked.update((i, [now, o >= CLEAR]) for o, i in some)
-                gate.start(session, doing.story(entries, data.get("tool_use_id")),
-                           [(r["id"], "%s → %s" % (r["desc"][:260], beginning(r))) for r in notes], some[0][0] >= CLEAR)
+        chosen = pick if pick in found.open else None
+        if gate.wanted():
+            ask(memory, session, data, found, chosen)
+        elif found.odds and found.odds[0][0] >= CLEAR:
+            chosen = found.odds[0][1]
         note = memory.get([chosen])[0] if chosen else None
     if note:
-        shown[note["id"]] = note["hash"]
+        session.data.setdefault("shown", {})[note["id"]] = note["hash"]
         session.tell([note])
     session.save()
     return show(note, dirs) if note else ""

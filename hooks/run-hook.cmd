@@ -15,6 +15,7 @@ set "SCRIPT=%~1"
 set "PY_FILE="
 if "%SCRIPT%"=="session-start" set "PY_FILE=session_start.py"
 if "%SCRIPT%"=="prompt"        set "PY_FILE=prompt.py"
+if "%SCRIPT%"=="hold"          set "PY_FILE=hold.py"
 if "%SCRIPT%"=="step"          set "PY_FILE=step.py"
 if "%SCRIPT%"=="pre-compact"   set "PY_FILE=pre_compact.py"
 if "%SCRIPT%"=="stop"          set "PY_FILE=stop.py"
@@ -34,6 +35,7 @@ case "$0" in */*) SCRIPT_DIR="${0%/*}" ;; *) SCRIPT_DIR="." ;; esac
 case "$1" in
   session-start) exec python3 "${SCRIPT_DIR}/session_start.py" ;;
   prompt)        exec python3 "${SCRIPT_DIR}/prompt.py" ;;
+  hold)          exec python3 "${SCRIPT_DIR}/hold.py" ;;
   step)          exec python3 "${SCRIPT_DIR}/step.py" ;;
   pre-compact)   exec python3 "${SCRIPT_DIR}/pre_compact.py" ;;
   stop)          exec python3 "${SCRIPT_DIR}/stop.py" ;;

@@ -37,28 +37,35 @@ def wanted():
 
 
 def start(session, story, notes, sure=False):
-    """Ask about these notes [(id, text)] in the background. ``sure``: the search is sure of the first one,
-    so it is shown when nobody answers."""
+    """Ask about these notes [(id, text)] in the background; returns the file of the question, which goes when it
+    is settled. ``sure``: the search is sure of the first one, so it is shown when nobody answers."""
     folder = os.path.dirname(session.file)
     os.makedirs(folder, exist_ok=True)
     fd, path = tempfile.mkstemp(dir=folder, suffix=".ask")
     with os.fdopen(fd, "w", encoding="utf-8") as f:
         json.dump({"to": session.picked_file(os.path.basename(path)[:-4]), "story": story, "notes": notes, "sure": sure}, f, ensure_ascii=False)
     core.start_detached([sys.executable, os.path.abspath(__file__), path])
+    return path
 
 
 def main(path):
     with open(path, encoding="utf-8") as f:
         q = json.load(f)
-    os.remove(path)
+    try:
+        _settle(q)
+    finally:
+        os.remove(path)
+
+
+def _settle(q):
     notes = "\n".join("%d. %s" % (n + 1, text) for n, (_, text) in enumerate(q["notes"]))
     try:
         fits = _fits(decide("%s\n\nNOTES:\n%s" % (q["story"], notes)))
     except Exception:  # the command is missing, offline, or the plan is used up
         fits = None
-    if fits is None:
-        fits = [2] if q["sure"] else []
-    if 2 in fits[:len(q["notes"])]:
+    if fits is None and q["sure"]:
+        _write(q["to"], [q["notes"][0][0], False])  # nobody said yes: it may be shown, but holds nothing (_omm_hold)
+    elif fits and 2 in fits[:len(q["notes"])]:
         _write(q["to"], q["notes"][fits.index(2)][0])
 
 
