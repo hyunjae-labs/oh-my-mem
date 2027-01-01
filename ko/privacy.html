@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>개인정보 안내, oh-my-mem</title>
+<meta name="description" content="oh-my-mem이 무엇을 읽고, 어디에 두고, 무엇을 Claude에게 보내는지, 어떻게 지우는지 적었습니다.">
+<link rel="canonical" href="https://oh-my-mem.com/ko/privacy">
+<link rel="alternate" hreflang="en" href="https://oh-my-mem.com/privacy">
+<link rel="alternate" hreflang="ko" href="https://oh-my-mem.com/ko/privacy">
+<link rel="alternate" hreflang="x-default" href="https://oh-my-mem.com/privacy">
+<meta property="og:site_name" content="oh-my-mem">
+<meta property="og:title" content="개인정보 안내, oh-my-mem">
+<meta property="og:description" content="oh-my-mem이 무엇을 읽고, 어디에 두고, 무엇을 Claude에게 보내는지, 어떻게 지우는지 적었습니다.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://oh-my-mem.com/ko/privacy">
+<meta property="og:image" content="https://oh-my-mem.com/og-ko.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffc62b">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/sans-ko.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="ko">
+<header class="hero plain"><nav class="in" aria-label="주 메뉴"><a class="name" href="/ko">oh-my-mem</a><a class="d" href="/ko#how">작동 방식</a><a class="d" href="/ko#data">내 데이터</a><a class="d" href="https://github.com/hyunjae-labs/oh-my-mem">GitHub</a><a href="/privacy" lang="en" hreflang="en">English</a><a class="btn small" href="/ko#install">설치하기</a></nav><div class="in"><h1>개인정보 안내</h1><p>2027년 1월 1일부터 <span class="nb">oh-my-mem</span> 플러그인과 이 웹사이트에 적용됩니다. 둘 다 Hyunjae Lim이 운영합니다.</p></div></header>
+<main class="doc"><div>
+<p><span class="nb">oh-my-mem</span>은 내 컴퓨터에서 돌아갑니다. 만든 사람은 이 플러그인을 위한 서버를 두지 않으며, 대화와 메모, 사용 기록을 받지 않습니다.</p>
+<h2>읽는 것</h2>
+<p>Claude Code, Codex CLI, Antigravity CLI가 내 컴퓨터에 남긴 대화와 내가 쓴 메모를 읽습니다. 거기에 개인정보를 적었다면 그것도 들어 있을 수 있습니다.</p>
+<h2>남기는 것과 그 위치</h2>
+<p>메모, 날짜가 붙은 사실, 대화의 검색 색인을 <code>~/.oh-my-mem</code>과 각 프로젝트의 <code>.oh-my-mem</code> 폴더에 둡니다. Claude Code가 프로젝트마다 두는 메모리에도 덧붙이고, 프로젝트의 <code>CLAUDE.md</code>에는 먼저 물어본 뒤에만 적습니다.</p>
+<h2>보내는 것과 받는 곳</h2>
+<ul>
+<li><b>Anthropic:</b> 메모를 적을 때, 그리고 메모가 필요한지 정할 때 대화와 메모의 일부가 내 요금제를 통해 Claude로 갑니다. Anthropic의 약관과 그곳의 내 설정이 적용됩니다.</li>
+<li><b>OpenRouter:</b> 그곳의 모델을 직접 골랐을 때만 씁니다. 그때는 방금 한 일과 해당 메모를 내 키로 보냅니다.</li>
+<li><b>Hugging Face와 npm:</b> 검색 모델과 패키지를 내려받는 곳입니다. 대화는 보내지 않습니다.</li>
+</ul>
+<h2>보관 기간과 지우는 방법</h2>
+<p>직접 지울 때까지 남습니다. 메모는 고치고 지울 수 있는 마크다운 파일입니다. 전부 지우려면 플러그인을 지운 다음 <code>~/.oh-my-mem</code>과 각 프로젝트의 <code>.oh-my-mem</code> 폴더를 지웁니다. Claude Code의 메모리에 덧붙인 메모는 <code>~/.claude/projects</code>에 있습니다.</p>
+<h2>이 웹사이트</h2>
+<p>쿠키, 방문 분석, 광고가 없습니다. 사이트를 호스팅하는 Vercel은 페이지를 보내기 위해 IP 주소 같은 기술 정보를 처리합니다.</p>
+<h2>문의</h2>
+<p><a href="https://github.com/hyunjae-labs/oh-my-mem/issues">GitHub에 이슈를 남겨 주세요</a>. 이슈는 누구나 볼 수 있으니 개인정보는 빼 주세요. 이 안내가 바뀌면 맨 위의 날짜도 바뀝니다.</p>
+<p>이 글은 <a href="/privacy">영어 원문</a>을 옮긴 것입니다. 내용이 다르면 영어 원문을 따릅니다.</p></div></main>
+<footer><div class="in"><p>oh-my-mem은 Hyunjae Lim이 만듭니다. MIT 라이선스. Anthropic과 관계없는 독립 프로젝트입니다.</p><a href="/ko/privacy">개인정보 안내</a><a href="/ko/terms">이용 조건</a><a href="https://github.com/hyunjae-labs/oh-my-mem">GitHub</a></div></footer>
+</body></html>

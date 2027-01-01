@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>oh-my-mem: You forget. Your Claude remembers.</title>
+<meta name="description" content="oh-my-mem gives Claude Code a memory that lasts. It learns on its own and brings things up before you ask, so any session picks up where you stopped. Free and open source.">
+<link rel="canonical" href="https://oh-my-mem.com/">
+<link rel="alternate" hreflang="en" href="https://oh-my-mem.com/">
+<link rel="alternate" hreflang="ko" href="https://oh-my-mem.com/ko">
+<link rel="alternate" hreflang="x-default" href="https://oh-my-mem.com/">
+<meta property="og:site_name" content="oh-my-mem">
+<meta property="og:title" content="oh-my-mem: You forget. Your Claude remembers.">
+<meta property="og:description" content="oh-my-mem gives Claude Code a memory that lasts. It learns on its own and brings things up before you ask, so any session picks up where you stopped. Free and open source.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://oh-my-mem.com/">
+<meta property="og:image" content="https://oh-my-mem.com/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffc62b">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/sans-en.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="en">
+<header class="hero"><nav class="in" aria-label="Main"><a class="name" href="/">oh-my-mem</a><a class="d" href="/#how">How it works</a><a class="d" href="/#data">Your data</a><a class="d" href="https://github.com/hyunjae-labs/oh-my-mem">GitHub</a><a href="/ko" lang="ko" hreflang="ko">한국어</a><a class="btn small" href="/#install">Install</a></nav>
+<div class="in stage">
+<div class="say"><h1>You forget.<br>Your Claude<br>remembers.</h1><p>oh-my-mem gives Claude Code a memory that lasts. It learns on its own and brings things up before you ask, so any session picks up where you stopped.</p>
+<div class="cta"><a class="btn" href="#install">Install with one command</a><a class="txt" href="#film">Watch it, 18 seconds</a></div></div>
+<div class="scenes"><p class="bar">An example in three scenes</p><ol>
+<li><h2>Monday</h2><p>The deploy keeps failing. You and Claude dig until you find it: it has to sync first. Fixed. You close the window.</p><p class="err">error: push refused (E417)</p></li>
+<li><h2>After you close it</h2><p>oh-my-mem goes back over that conversation by itself and remembers what it took. Nobody told it to.</p><p class="sheet">Here, sync before you deploy.</p></li>
+<li><h2>Three weeks later, a new session</h2><p>You have forgotten. Claude brings it up first.</p><p class="u">Deploy it.</p><p class="c">I’ll sync first. Last time the push was refused without it.</p></li>
+</ol><p class="bar">The scenes are made up. A real recording is further down.</p></div>
+</div></header>
+<main>
+<section class="ask"><div class="in">
+<h2>Every conversation, still there</h2>
+<ul><li>How did we fix the login error last month?</li><li>Why did we decide against Redis for the queue?</li><li>What did I work on last Tuesday?</li></ul>
+<p>Close the window, switch projects, come back months later. Ask in your own words, and Claude finds it in all your past conversations, by words and by meaning. Those with Codex CLI and Antigravity CLI too.</p>
+</div></section>
+
+<section class="film" id="film"><div class="in">
+<h2>One session learned it. The next one already knew.</h2>
+<div class="reel"><video src="/demo.mp4" poster="/demo-end.png" data-phone="/demo-en-phone.mp4" data-phone-poster="/end-en-phone.webp" width="1200" height="676" muted loop playsinline preload="none" aria-label="Session 1: a deploy is refused with E417 and Claude finds out that it has to sync first. oh-my-mem writes a note. Session 2, a new conversation: it hands Claude the note, and Claude syncs before it deploys."></video></div>
+<div class="under"><p>A real run, cut to the steps that matter. <a href="https://github.com/hyunjae-labs/oh-my-mem/blob/main/docs/demo/README.md">How it was recorded, and the runs that went otherwise</a></p><div><button type="button" id="play" data-play="Play" data-pause="Pause">Play</button><button type="button" id="full">Full screen</button></div></div>
+</div></section>
+
+<section class="how" id="how"><div class="in">
+<h2>It does not wait to be asked</h2>
+<div class="step"><div><h3>It learns on its own</h3><p>When you are done, it goes through the conversation in the background and keeps what matters: why you decided something, a trap, a fix that worked, how you like things done. You never have to say “remember this”, and there is no file to look after.</p></div>
+<div class="pic p1" aria-hidden="true"><div class="chat"><p class="u">Redis or Postgres for the queue?</p><p>Postgres can do it, and Redis is one more server to look after.</p><p class="u">Then Postgres.</p></div><div class="sheet"><small>Learned from this conversation</small>The queue runs on Postgres. No Redis: one more server to look after.</div></div></div>
+<div class="step"><div><h3>It follows along while you work</h3><p>With each message and each step, it compares what is going on with everything it has learned. When something matches, it checks once more whether it really matters now.</p></div>
+<div class="pic p2" aria-hidden="true"><p>Fix the cart page</p><p>Run the tests</p><p class="hit">Build the queue for notifications<span>We decided this before</span></p></div></div>
+<div class="step"><div><h3>It speaks up first</h3><p>The memory comes to Claude at that moment, without you asking and without a search. That happens about twice in 100 commands. The rest of the time it stays quiet.</p></div>
+<div class="pic p3" aria-hidden="true"><div class="win"><p class="u">Build a queue for the notifications.</p><div class="sheet"><small>Remembered from last month</small>The queue runs on Postgres. No Redis: one more server to look after.</div><p>I’ll build it on Postgres. You ruled out Redis last month.</p></div></div></div>
+</div></section>
+
+<section class="go"><div class="in">
+<h2>Pick up where you stopped</h2><p class="lead">The first minutes of a session no longer go into telling Claude what it knew yesterday.</p>
+<div class="pair" ><div><h3>Every new session, until now</h3><p class="u">We are changing the shipping fee. The limit is $30, we settled that yesterday. Staging needs a sync before you deploy. And please no Redis, we talked about that last month. So, the cart page…</p></div>
+<div class="on"><h3>With oh-my-mem</h3><p class="u">Let’s go on with the shipping fee.</p><p>Sure. The cart page is next.</p></div></div>
+<p class="fine">These pictures are drawn. The memory goes to Claude without being shown to you.</p>
+</div></section>
+
+<section class="vs"><div class="in">
+<h2>Claude Code already has a memory. Why this?</h2>
+<table><thead><tr><td></td><th scope="col">Claude Code’s auto memory</th><th scope="col">oh-my-mem</th></tr></thead><tbody>
+<tr><th scope="row">Past conversations</th><td data-l="Auto memory">Not part of it</td><td data-l="oh-my-mem">All of them, searchable by words and by meaning</td></tr><tr><th scope="row">Who writes it down</th><td data-l="Auto memory">Claude, when it thinks of it while working</td><td data-l="oh-my-mem">A background worker that reads every conversation afterwards</td></tr><tr><th scope="row">When Claude recalls it</th><td data-l="Auto memory">At the start: the first 200 lines or 25 KB of MEMORY.md. Other files when Claude decides to open them</td><td data-l="oh-my-mem">With your message, and after the commands that it is about</td></tr><tr><th scope="row">What it costs</th><td data-l="Auto memory">Nothing to set up, on by default</td><td data-l="oh-my-mem">Background calls on your plan, 1 to 2 GB of memory while you work</td></tr>
+</tbody></table>
+<p>Both work side by side.</p>
+</div></section>
+
+<section class="nums"><div class="in">
+<h2>With its memory, Claude did what it had learned 14 times out of 27. Without it, 6.</h2>
+<div class="rows">
+<div><b>14</b><span>with the full memory</span><div class="s" aria-hidden="true"><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div><b>11</b><span>with one line of it</span><div class="s" aria-hidden="true"><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div><b>6</b><span>without it</span><div class="s" aria-hidden="true"><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+</div>
+<p>These are 27 moments where a memory mattered, from past sessions of one person, graded by a model, with a test build from December 2026. <a href="https://github.com/hyunjae-labs/oh-my-mem/blob/main/docs/DESIGN.md">All numbers, also what did not work yet</a></p>
+</div></section>
+
+<section class="data" id="data"><div class="in">
+<h2>The memory lives on your computer</h2>
+<div class="where"><div><h3>Stays on your computer</h3><ul><li>The notes, as Markdown files that you can edit or delete</li><li>Dated facts, and the search index of your past conversations</li><li>The search model, which runs on your computer</li></ul></div>
+<div><h3>Goes to Claude, through your own plan</h3><ul><li>Parts of your conversations, to find what is worth a note</li><li>Notes and your latest steps, to decide whether a note is needed</li><li>If you choose a model at OpenRouter, those steps go there instead</li></ul></div></div>
+<p>Nothing is sent to the author. The <a href="/privacy">privacy page</a> has the details, and how to delete everything.</p>
+</div></section>
+
+<section class="install" id="install"><div class="in">
+<h2>One command, then work as usual</h2>
+<div class="cmd"><pre><code id="c">claude plugin install oh-my-mem <span>--marketplace hyunjae-labs/clauder</span></code></pre><button id="copy" type="button" data-ok="Copied" data-sel="Selected">Copy</button></div>
+<div class="two"><p>Start a new session after it. There is nothing to write down and nothing to look up. oh-my-mem is free and open source, and its calls count towards your Claude plan.</p><p>Needs Claude Code 2.1.292, Python 3.8 and Node.js 22.16, or later, on macOS or Linux. It downloads a search model once, about 400 MB.</p></div>
+</div></section>
+
+<section class="who" id="who"><div class="in">
+<h2>Made by Hyunjae Lim</h2>
+<div><p>Hyunjae Lim makes open-source tools that help AI agents work better, and publishes them as hyunjae-labs. oh-my-mem joins two of them, scribe and lore, in one plugin.</p>
+<ul><li><a href="https://github.com/hyunjae-labs">Code on GitHub</a></li><li><a href="https://hyunjae-labs.github.io/">Blog</a></li><li><a href="https://github.com/hyunjae-labs/oh-my-mem/issues">Ask a question or report a problem</a></li></ul></div>
+</div></section>
+</main>
+<footer><div class="in"><p>oh-my-mem is made by Hyunjae Lim. MIT license. Not affiliated with Anthropic.</p><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="https://github.com/hyunjae-labs/oh-my-mem">GitHub</a></div></footer>
+<script src="/site.js"></script>
+</body></html>
