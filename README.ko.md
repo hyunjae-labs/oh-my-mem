@@ -52,11 +52,9 @@ Claude Code 2.1.292 이상, Python 3.8 이상, Node.js 22.16 이상이 필요하
 
 ## 정말 도움이 되나
 
-**단순 단어 검색보다 틀린 답이 3분의 1로 줄었습니다.** 100문제에 18개 틀리던 것이 6개입니다.
+AI의 장기 기억력을 재는 공개 시험 [LongMemEval](https://github.com/xiaowu0162/LongMemEval)에서 **100점 만점에 94점**을 받았습니다.
 
-지난 대화에 나온 내용을 다시 묻는 공개 시험 [LongMemEval-S](https://github.com/xiaowu0162/LongMemEval)에서 잰 값입니다. 100점 만점에 oh-my-mem은 94점, 단순 단어 검색은 82점입니다.
-
-<sub>처음 보는 99문제를 0.1.0 시제품으로 풀고 모델이 채점했습니다. <a href="docs/DESIGN.md#results">전체 표와 다른 측정 결과(영어)</a></sub>
+<sub>초기 버전(0.1.0 시제품)으로 잰 값입니다. <a href="docs/DESIGN.md#results">시험 조건과 전체 결과(영어)</a></sub>
 
 ## 어떻게 되나
 
