@@ -8,12 +8,12 @@
     "url": "https://github.com/hyunjae-labs/oh-my-mem",
     "source": "github"
   },
-  "version": "0.2.6",
+  "version": "0.2.7",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "oh-my-mem",
-      "version": "0.2.6",
+      "version": "0.2.7",
       "transport": {
         "type": "stdio"
       }
