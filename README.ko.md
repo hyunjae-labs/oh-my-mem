@@ -1,6 +1,6 @@
 <h1 align="center">oh-my-mem</h1>
 
-<h2 align="center">만들고 쓴 9개월, 못 찾은 기억이 하나도 없었습니다.</h2>
+<h2 align="center">처음 만든 날부터, 못 찾은 기억이 하나도 없었습니다.</h2>
 
 <p align="center"><sub>만든 사람 Hyunjae Lim, 첫 버전이 나온 2026년 3월부터 (그때 이름은 <a href="https://github.com/hyunjae-labs/lore">lore</a>)</sub></p>
 

@@ -1,6 +1,6 @@
 <h1 align="center">oh-my-mem</h1>
 
-<h2 align="center">Nine months. Not one memory it couldn’t find.</h2>
+<h2 align="center">Since day one, not one memory it couldn’t find.</h2>
 
 <p align="center"><sub>Hyunjae Lim, its maker, since the first version in March 2026 (then called <a href="https://github.com/hyunjae-labs/lore">lore</a>)</sub></p>
 
