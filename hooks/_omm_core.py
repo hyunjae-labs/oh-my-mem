@@ -121,6 +121,89 @@ def talks_db():
     return os.path.expanduser(os.environ.get("OMM_TALKS_DB") or os.path.join(home(), "talks.db"))
 
 
+def user_config_path():
+    """Shared settings file in ~/.oh-my-mem/config.json (also read by src/config.ts)."""
+    return os.path.join(home(), "config.json")
+
+
+def read_user_config():
+    """Dict from ~/.oh-my-mem/config.json, or {} when missing or unreadable."""
+    try:
+        with open(user_config_path(), encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def write_user_config(updates):
+    """Atomically update keys in ~/.oh-my-mem/config.json while keeping existing settings."""
+    make_home()
+    path = user_config_path()
+    data = {}
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            parsed = json.load(f)
+        if not isinstance(parsed, dict):
+            raise ValueError("config.json is not a JSON object")
+        data.update(parsed)
+    if not isinstance(data.get("excluded_projects"), list):
+        data["excluded_projects"] = []
+    data.update(updates)
+    real = os.path.realpath(path) if os.path.exists(path) else path
+    tmp = "%s.%d.tmp" % (real, os.getpid())
+    fd = os.open(tmp, os.O_CREAT | os.O_WRONLY | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+    os.replace(tmp, real)
+    return data
+
+
+def _bool_text(value):
+    text = str(value or "").strip().lower()
+    if text in ("1", "true", "yes", "on"):
+        return True
+    if text in ("0", "false", "no", "off"):
+        return False
+    return None
+
+
+def _opt_in_choice(env_names, config_key):
+    """True, False, or None when the user has neither opted in nor declined yet."""
+    for name in env_names:
+        choice = _bool_text(os.environ.get(name))
+        if choice is not None:
+            return choice
+    stored = read_user_config().get(config_key)
+    return stored if isinstance(stored, bool) else None
+
+
+def model_download_choice():
+    """User choice for downloading the ~400 MB Hugging Face embedding model."""
+    return _opt_in_choice(("OMM_MODEL_DOWNLOAD", "CLAUDE_PLUGIN_OPTION_MODEL_DOWNLOAD"), "model_download")
+
+
+def background_calls_choice():
+    """User choice for detached background model calls (and external gate_model requests)."""
+    return _opt_in_choice(("OMM_BACKGROUND_CALLS", "CLAUDE_PLUGIN_OPTION_BACKGROUND_CALLS"), "background_calls")
+
+
+def model_download_enabled():
+    """False until the user explicitly opts in."""
+    return model_download_choice() is True
+
+
+def background_calls_enabled():
+    """False until the user explicitly opts in."""
+    return background_calls_choice() is True
+
+
+def needs_setup():
+    """True while at least one opt-in choice has not been answered yet."""
+    return model_download_choice() is None or background_calls_choice() is None
+
+
 def in_worker():
     """Whether this runs inside the worker's own ``claude -p`` session, or in one of scribe's:
     hooks must do nothing there."""

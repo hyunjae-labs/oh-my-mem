@@ -1,6 +1,6 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from "node:fs";
 export const EMBEDDING_PRESETS = {
     // Model of lore <= 0.3.x, still in databases imported from it. Settings are kept exactly as before.
     // Note: chunks (~1000 estimated tokens) are longer than the 512 tokens it reads.
@@ -103,6 +103,40 @@ const DEFAULT_USER_CONFIG = {
 function getConfigPath() {
     return join(CONFIG.home, "config.json");
 }
+function parseBoolFlag(value) {
+    const text = value?.trim().toLowerCase();
+    if (text === "1" || text === "true" || text === "yes" || text === "on")
+        return true;
+    if (text === "0" || text === "false" || text === "no" || text === "off")
+        return false;
+    return undefined;
+}
+/** Whether the user has explicitly opted into downloading the ~400 MB embedding model. */
+export function isModelDownloadAllowed() {
+    const fromEnv = parseBoolFlag(process.env.OMM_MODEL_DOWNLOAD) ??
+        parseBoolFlag(process.env.CLAUDE_PLUGIN_OPTION_MODEL_DOWNLOAD);
+    if (fromEnv !== undefined)
+        return fromEnv;
+    try {
+        return loadUserConfig().model_download === true;
+    }
+    catch {
+        return false;
+    }
+}
+/** Whether the preset's ONNX model files are already present on disk (no network download needed). */
+export function isModelCached(preset) {
+    const dir = join(CONFIG.modelsDir, preset.modelId);
+    const onnxDir = join(dir, "onnx");
+    if (!existsSync(join(dir, "config.json")) || !existsSync(onnxDir))
+        return false;
+    try {
+        return readdirSync(onnxDir, { recursive: true, encoding: "utf-8" }).some((name) => name.endsWith(".onnx"));
+    }
+    catch {
+        return false;
+    }
+}
 /**
  * Throws when config.json is there but cannot be read: taking that for "nothing is
  * excluded" would index the excluded projects, and the next save would lose the list.
@@ -117,6 +151,12 @@ export function loadUserConfig() {
         const config = { excluded_projects: excluded };
         if (typeof parsed.embedding_model === "string") {
             config.embedding_model = parsed.embedding_model;
+        }
+        if (typeof parsed.model_download === "boolean") {
+            config.model_download = parsed.model_download;
+        }
+        if (typeof parsed.background_calls === "boolean") {
+            config.background_calls = parsed.background_calls;
         }
         return config;
     }

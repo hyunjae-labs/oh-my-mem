@@ -1,7 +1,7 @@
 {
   "name": "oh-my-mem",
-  "version": "0.2.7",
-  "description": "Helps Claude Code stop repeating the same mistake: writes down what a session learned, brings it back when that work comes up again, and searches past conversations. Notes stay on your computer.",
+  "version": "0.2.8",
+  "description": "A lasting memory for Claude Code: what you work out today is there in every later session, and every past conversation can be searched. Notes stay on your computer.",
   "type": "module",
   "license": "MIT",
   "homepage": "https://github.com/hyunjae-labs/oh-my-mem#readme",

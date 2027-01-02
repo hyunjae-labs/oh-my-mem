@@ -112,9 +112,29 @@ def judge_line() -> str:
     return "" if give.is_scripted() else gate.trouble_line()
 
 
+def setup_line() -> str:
+    """Ask once for explicit opt-in before downloading the ~400 MB model or making background calls."""
+    if give.is_scripted() or not core.needs_setup():
+        return ""
+    cli = Path(__file__).resolve().parent.parent / "scripts" / "omm.py"
+    python = "python" if os.name == "nt" else "python3"
+    command = f'{python} "{cli}" --project "{DIRS.project}" setup'
+    external = (f" (and sending recent steps to `{gate.model()}` at OpenRouter, which is set in `gate_model`)"
+                if "/" in gate.model() else "")
+    return (
+        "oh-my-mem: background features are off until the user explicitly opts in (local word search already works "
+        "without downloads or background calls). At the end of your first answer, set apart from it, ask the user in "
+        "one short line in their language whether to turn on oh-my-mem's full memory: downloading the ~400 MB local "
+        "search model once from Hugging Face and running background Claude calls on their plan to write and pick "
+        f"notes{external}. Never run setup before the user explicitly answers; a general \"no need to ask\" does not "
+        f"cover it. After they answer, run `{command} --enable` (both on), `{command} --decline` (keep word-only mode "
+        f"and stop asking), or `{command} --model-download on|off --background-calls on|off`."
+    )
+
+
 def extra_lines(session_id=None) -> list:
     lines = []
-    for what, args in ((decision_lines, (session_id,)), (pending_line, ()), (judge_line, ())):
+    for what, args in ((setup_line, ()), (decision_lines, (session_id,)), (pending_line, ()), (judge_line, ())):
         try:
             lines.append(what(*args))
         except Exception as e:
@@ -149,10 +169,11 @@ def main() -> None:
     except Exception as e:
         logging.error("session_start: session state failed: %s", e)
 
-    try:  # crash recovery: prior sessions whose worker never finished
-        spawned = worker.spawn_unfinished(DIRS.project)
-        if spawned:
-            logging.info("session_start: %d worker(s) started for what was left", spawned)
+    try:  # crash recovery: prior sessions whose worker never finished (only after user opt-in)
+        if core.background_calls_enabled():
+            spawned = worker.spawn_unfinished(DIRS.project)
+            if spawned:
+                logging.info("session_start: %d worker(s) started for what was left", spawned)
         worker.prune_cursors(DIRS.cursors)
         worker.bookmark(DIRS.project, session_id, data.get("transcript_path"))
         if not give.is_scripted():

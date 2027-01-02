@@ -69,11 +69,14 @@ python3 <plugin folder>/scripts/omm.py --project . learn --days 14
 omm.py facts [words]        facts of this project, with their ids       omm.py forget <id>   delete facts
 omm.py search <words>       notes                                       omm.py decide        changes that wait for you
 omm.py tidy --dry-run       notes that say the same, only shown         omm.py tidy --undo <name>   bring one back
+omm.py setup --enable       turn on model download and background calls omm.py setup --decline      stay word-only
 ```
 
 Notes are Markdown files: edit or delete them as you like. To remove everything, delete `~/.oh-my-mem` and the `.oh-my-mem` folders of your projects. Files and tables: [DATA.md](DATA.md).
 
 ## Settings
+
+**Model download and background calls** wait for your yes in the first session (`omm.py setup --enable` turns both on, `--decline` keeps word-only search and stops asking). You can also set `model_download` and `background_calls` to `on` or `off` in `/config` or with `claude plugin configure`.
 
 **The model that decides whether a note is needed** is an option of the plugin. Ask Claude to change it, pick it in `/config` in the terminal, or run:
 
@@ -107,6 +110,13 @@ Shared notes lie outside your projects, so Claude Code asks before Claude opens 
 | Merging notes that say the same, 647 notes | 0.2.3 | 7 of 12 pairs that a second model had found, no wrong merge |
 
 All of it is measured on the records of one person, graded by a model. Yours can differ. Methods and more numbers: [DESIGN.md](DESIGN.md).
+
+## Known limits
+
+- It does not stop a command. When neither your message nor an earlier step brings the note up, it comes only after the command has run once.
+- Tested on macOS and Linux. The hooks have a Windows path that nobody has tried yet.
+- The numbers were chosen on Korean and English work. Other languages work by the same rules but were not measured.
+- A note is a claim from its date. The background worker does not check it against your code.
 
 ## The npm package
 

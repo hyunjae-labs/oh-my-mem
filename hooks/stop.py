@@ -37,7 +37,7 @@ def count_turn(data):
     except Exception as e:  # a full disk or a locked file must never break a turn
         logging.error("stop: session=%s turn count failed: %s", label, e)
         return
-    if due:
+    if due and core.background_calls_enabled():
         logging.info("stop: session=%s turn=%d, worker started", label, state["count"])
         worker.spawn_worker(PROJECT_ROOT, sid, data.get("transcript_path"), running=True)
 

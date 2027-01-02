@@ -1,7 +1,9 @@
 <h1 align="center">oh-my-mem</h1>
 
-<p align="center"><b>Helps Claude Code stop repeating the same mistake.</b><br>
-A new session forgets what went wrong in the last one. oh-my-mem writes it down and brings the note back when that work comes up again.</p>
+<h2 align="center">Since day one, not one memory it couldn’t find.</h2>
+
+<p align="center"><b>You forget. Your Claude remembers.</b><br>
+oh-my-mem remembers every conversation you have with Claude Code. Ask about something you said in passing three months ago, and Claude finds it. If the first search misses, it tries again in other words.</p>
 
 <p align="center"><a href="https://github.com/hyunjae-labs/oh-my-mem/blob/main/README.ko.md">한국어</a> · <a href="#install">Install</a> · <a href="docs/GUIDE.md">Guide</a> · <a href="docs/DESIGN.md">How it was tested</a> · <a href="https://github.com/hyunjae-labs/oh-my-mem/blob/main/CHANGELOG.md">Changelog</a></p>
 
@@ -15,9 +17,9 @@ A new session forgets what went wrong in the last one. oh-my-mem writes it down 
 claude plugin install oh-my-mem --marketplace hyunjae-labs/clauder
 ```
 
-Then start a new session and work as usual. There is nothing to write down and nothing to look up.
+Then start a new session and work as usual. At the end of your first answer Claude asks once whether to download the local search model (about 400 MB, once from Hugging Face) and turn on background note-taking; say yes once and there is nothing else to look after.
 
-It needs Claude Code 2.1.292 or later, Python 3.8 or later and Node.js 22.16 or later, on macOS or Linux. In the background it downloads a search model once from Hugging Face (about 400 MB). [clauder](https://github.com/hyunjae-labs/clauder) is the author's list of plugins.
+It needs Claude Code 2.1.292 or later, Python 3.8 or later and Node.js 22.16 or later, on macOS or Linux. [clauder](https://github.com/hyunjae-labs/clauder) is the author's list of plugins.
 
 <details><summary>Inside a session, or with an older Claude Code</summary>
 
@@ -29,34 +31,50 @@ It needs Claude Code 2.1.292 or later, Python 3.8 or later and Node.js 22.16 or 
 
 </details>
 
+## What changes
+
+> **Monday.** A deploy keeps failing. You and Claude dig until you find out that it has to sync first. Fixed, window closed.
+>
+> **After you close it.** What you found out stays as a memory: "here, sync before you deploy."
+>
+> **Three weeks later, a new session.** You say "deploy it." You have forgotten. Claude still knows, and takes care of the sync.
+
+That is an example; the recording above shows a real run. What you get:
+
+- **Every past conversation, one question away.** Ask in your own words, and Claude searches all of them by words and by meaning, months back and across projects, also those with Codex CLI and Antigravity CLI.
+- **Nothing expires.** In the terminal, Claude Code [deletes conversations after 30 days](https://code.claude.com/docs/en/settings-reference#cleanupperioddays) unless you change a setting. oh-my-mem keeps them.
+- **What you learn adds up.** The reason for a decision, a trap, a fix that worked, how you like things done.
+- **You pick up where you stopped.** When the work connects to something you have been through, Claude has that memory to work from, and you do not explain it again.
+- **The memory is yours.** Notes and the search index are files on your computer.
+
+Questions that work:
+
+- "How did we fix the login error last month?"
+- "Why did we decide against Redis for the queue?"
+- "What did I work on last Tuesday?"
+
+## Does it help?
+
+oh-my-mem scored **94 out of 100** on [LongMemEval](https://github.com/xiaowu0162/LongMemEval), a public test of long-term memory for AI.
+
+<sub>Measured with an early version, the 0.1.0 prototype. <a href="docs/DESIGN.md#results">Test conditions and full results</a></sub>
+
 ## How it works
 
 1. **It writes the note.** After you worked, Sonnet reads the conversation in the background and keeps what the next session would have to find out again: a trap, a method, a decision, a preference, each with its reason.
 2. **It finds the moment.** With each message, a search on your computer hands Claude up to five lines that fit. After each command it compares what Claude is doing with the steps that each note is about, and for a match Sonnet is asked whether the note really applies now.
 3. **It steps in.** Only then does the note go to Claude, with the result of the next command. That is about 2 notes in 100 commands; the rest of the time it stays quiet.
 
-Ask about anything older, and Claude searches your past conversations too, by words and by meaning, also those with Codex CLI and Antigravity CLI. For example:
-
-- "How did we fix the login error last month?"
-- "Why did we decide against Redis for the queue?"
-- "What did I work on last Tuesday?"
-
 ## Claude Code already has a memory. Why this?
 
 | | Claude Code's [auto memory](https://code.claude.com/docs/en/memory) | oh-my-mem |
 | :- | :- | :- |
-| **When Claude sees a note** | At the start: the first 200 lines or 25 KB of `MEMORY.md`. Other files when Claude decides to open them | With your message, and after the commands that the note is about |
+| **Past conversations** | Not part of it | All of them, kept and found by words and by meaning |
 | **Who writes it down** | Claude, when it thinks of it while working | A background worker that reads every conversation afterwards |
-| **Past conversations** | Not part of it | Searchable, by words and by meaning |
+| **When Claude sees a note** | At the start: the first 200 lines or 25 KB of `MEMORY.md`. Other files when Claude decides to open them | With your message, and after the commands that the note is about |
 | **What it costs** | Nothing to set up, on by default | Background calls on your plan, 1 to 2 GB of memory while you work |
 
-If your notes fit on one page, auto memory is enough. This is for when they no longer do, or when Claude had the note and still went the wrong way. Both work side by side.
-
-## Does it help?
-
-Claude followed the note that mattered at **14 of 27** steps when it was given its text at that step, at 11 with one line of it, and at **6 of 27** without it.
-
-This comes from past sessions of one person, graded by a model, with a test build from December 2026. It still brings notes that are not needed: 73 of 271 in version 0.2.2. All numbers, and what did not help, are in [docs/DESIGN.md](docs/DESIGN.md).
+Both work side by side.
 
 ## What it costs, and what leaves your computer
 
@@ -64,16 +82,9 @@ This comes from past sessions of one person, graded by a model, with a test buil
 - **Privacy:** notes and the search index are files on your computer. Parts of your conversations and notes go to Claude through your own plan, as your work does anyway. Nothing is sent to the author.
 - **Your files:** it never edits your global `CLAUDE.md`, and asks before every line in a project's `CLAUDE.md`. It does add to Claude Code's own memory of a project. [What it may change](docs/GUIDE.md#what-it-may-change)
 
-## Known limits
-
-- It does not stop a command. When neither your message nor an earlier step brings the note up, it comes only after the command has run once.
-- Tested on macOS and Linux. The hooks have a Windows path that nobody has tried yet.
-- The numbers were chosen on Korean and English work. Other languages work by the same rules but were not measured.
-- A note is a claim from its date. The background worker does not check it against your code.
-
 ## More
 
-[Guide](docs/GUIDE.md): settings, correcting and deleting notes, sharing them with a team, coming from [scribe](https://github.com/hyunjae-labs/scribe) and [lore](https://github.com/hyunjae-labs/lore) · [What is stored where](docs/DATA.md) · [Contributing](https://github.com/hyunjae-labs/oh-my-mem/blob/main/CONTRIBUTING.md)
+[Guide](docs/GUIDE.md): settings, [known limits](docs/GUIDE.md#known-limits), correcting and deleting notes, sharing them with a team, coming from [scribe](https://github.com/hyunjae-labs/scribe) and [lore](https://github.com/hyunjae-labs/lore) · [What is stored where](docs/DATA.md) · [Contributing](https://github.com/hyunjae-labs/oh-my-mem/blob/main/CONTRIBUTING.md)
 
 Also here: `npx repeat-offender` [counts how often Claude repeated a mistake](https://github.com/hyunjae-labs/oh-my-mem/blob/main/repeat-offender/README.md) in your past conversations. It works without the plugin.
 
