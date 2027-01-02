@@ -2,8 +2,6 @@
 
 <h2 align="center">처음 만든 날부터, 못 찾은 기억이 하나도 없었습니다.</h2>
 
-<p align="center"><sub>만든 사람 Hyunjae Lim, 첫 버전이 나온 2026년 3월부터 (그때 이름은 <a href="https://github.com/hyunjae-labs/lore">lore</a>)</sub></p>
-
 <p align="center"><b>나는 잊어도, 내 Claude는 기억합니다.</b><br>
 oh-my-mem은 Claude Code와 나눈 모든 대화를 기억합니다. 석 달 전에 지나가듯 한 말도 물어보면 찾아내고, 한 번에 안 나오면 말을 바꿔 다시 찾습니다.</p>
 
