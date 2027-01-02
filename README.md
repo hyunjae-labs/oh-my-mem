@@ -1,7 +1,11 @@
 <h1 align="center">oh-my-mem</h1>
 
+<h2 align="center">Nine months. Not one memory it couldn’t find.</h2>
+
+<p align="center"><sub>Hyunjae Lim, its maker, since the first version in March 2026 (then called <a href="https://github.com/hyunjae-labs/lore">lore</a>)</sub></p>
+
 <p align="center"><b>You forget. Your Claude remembers.</b><br>
-oh-my-mem gives Claude Code a memory that lasts. What you work out today is there in every session after it.</p>
+oh-my-mem remembers every conversation you have with Claude Code. Ask about something you said in passing three months ago, and Claude finds it. If the first search misses, it tries again in other words.</p>
 
 <p align="center"><a href="README.ko.md">한국어</a> · <a href="#install">Install</a> · <a href="docs/GUIDE.md">Guide</a> · <a href="docs/DESIGN.md">How it was tested</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
@@ -40,6 +44,7 @@ It needs Claude Code 2.1.292 or later, Python 3.8 or later and Node.js 22.16 or 
 That is an example; the recording above shows a real run. What you get:
 
 - **Every past conversation, one question away.** Ask in your own words, and Claude searches all of them by words and by meaning, months back and across projects, also those with Codex CLI and Antigravity CLI.
+- **Nothing expires.** In the terminal, Claude Code [deletes conversations after 30 days](https://code.claude.com/docs/en/settings-reference#cleanupperioddays) unless you change a setting. oh-my-mem keeps them.
 - **What you learn adds up.** The reason for a decision, a trap, a fix that worked, how you like things done.
 - **You pick up where you stopped.** When the work connects to something you have been through, Claude has that memory to work from, and you do not explain it again.
 - **The memory is yours.** Notes and the search index are files on your computer.
@@ -66,12 +71,12 @@ oh-my-mem scored **94 out of 100** on [LongMemEval](https://github.com/xiaowu016
 
 | | Claude Code's [auto memory](https://code.claude.com/docs/en/memory) | oh-my-mem |
 | :- | :- | :- |
-| **Past conversations** | Not part of it | All of them, searchable by words and by meaning |
+| **Past conversations** | Not part of it | All of them, kept and found by words and by meaning |
 | **Who writes it down** | Claude, when it thinks of it while working | A background worker that reads every conversation afterwards |
 | **When Claude sees a note** | At the start: the first 200 lines or 25 KB of `MEMORY.md`. Other files when Claude decides to open them | With your message, and after the commands that the note is about |
 | **What it costs** | Nothing to set up, on by default | Background calls on your plan, 1 to 2 GB of memory while you work |
 
-Both work side by side. If all you want to keep fits on one page, auto memory is enough.
+Both work side by side.
 
 ## What it costs, and what leaves your computer
 
@@ -79,16 +84,9 @@ Both work side by side. If all you want to keep fits on one page, auto memory is
 - **Privacy:** notes and the search index are files on your computer. Parts of your conversations and notes go to Claude through your own plan, as your work does anyway. Nothing is sent to the author. OpenRouter is used only if you choose a model there.
 - **Your files:** it never edits your global `CLAUDE.md`, and asks before every line in a project's `CLAUDE.md`. It does add to Claude Code's own memory of a project. [What it may change](docs/GUIDE.md#what-it-may-change)
 
-## Known limits
-
-- It does not stop a command. When neither your message nor an earlier step brings the note up, it comes only after the command has run once.
-- Tested on macOS and Linux. The hooks have a Windows path that nobody has tried yet.
-- The numbers were chosen on Korean and English work. Other languages work by the same rules but were not measured.
-- A note is a claim from its date. The background worker does not check it against your code.
-
 ## More
 
-[Guide](docs/GUIDE.md): settings, correcting and deleting notes, sharing them with a team, coming from [scribe](https://github.com/hyunjae-labs/scribe) and [lore](https://github.com/hyunjae-labs/lore) · [What is stored where](docs/DATA.md) · [Contributing](CONTRIBUTING.md)
+[Guide](docs/GUIDE.md): settings, [known limits](docs/GUIDE.md#known-limits), correcting and deleting notes, sharing them with a team, coming from [scribe](https://github.com/hyunjae-labs/scribe) and [lore](https://github.com/hyunjae-labs/lore) · [What is stored where](docs/DATA.md) · [Contributing](CONTRIBUTING.md)
 
 Also here: `npx repeat-offender` [counts how often Claude repeated a mistake](repeat-offender/README.md) in your past conversations. It works without the plugin.
 
