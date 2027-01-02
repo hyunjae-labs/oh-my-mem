@@ -2,8 +2,6 @@
 
 <h2 align="center">Since day one, not one memory it couldn’t find.</h2>
 
-<p align="center"><sub>Hyunjae Lim, its maker, since the first version in March 2026 (then called <a href="https://github.com/hyunjae-labs/lore">lore</a>)</sub></p>
-
 <p align="center"><b>You forget. Your Claude remembers.</b><br>
 oh-my-mem remembers every conversation you have with Claude Code. Ask about something you said in passing three months ago, and Claude finds it. If the first search misses, it tries again in other words.</p>
 
