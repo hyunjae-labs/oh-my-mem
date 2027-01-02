@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>oh-my-mem: You forget. Your Claude remembers.</title>
-<meta name="description" content="oh-my-mem gives Claude Code a memory that lasts. What you work out today is there in every session after it, so you pick up where you stopped. Free and open source.">
+<title>oh-my-mem: Since day one, not one memory it couldn’t find</title>
+<meta name="description" content="oh-my-mem remembers every conversation you have with Claude Code. Ask about something you said in passing three months ago, and Claude finds it. Free and open source.">
 <link rel="canonical" href="https://oh-my-mem.com/">
 <link rel="alternate" hreflang="en" href="https://oh-my-mem.com/">
 <link rel="alternate" hreflang="ko" href="https://oh-my-mem.com/ko">
 <link rel="alternate" hreflang="x-default" href="https://oh-my-mem.com/">
 <meta property="og:site_name" content="oh-my-mem">
-<meta property="og:title" content="oh-my-mem: You forget. Your Claude remembers.">
-<meta property="og:description" content="oh-my-mem gives Claude Code a memory that lasts. What you work out today is there in every session after it, so you pick up where you stopped. Free and open source.">
+<meta property="og:title" content="oh-my-mem: Since day one, not one memory it couldn’t find">
+<meta property="og:description" content="oh-my-mem remembers every conversation you have with Claude Code. Ask about something you said in passing three months ago, and Claude finds it. Free and open source.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://oh-my-mem.com/">
 <meta property="og:image" content="https://oh-my-mem.com/og-en.png">
@@ -26,19 +26,19 @@
 <body class="en">
 <header class="hero"><nav class="in" aria-label="Main"><a class="name" href="/">oh-my-mem</a><a class="d" href="/#how">How it works</a><a class="d" href="/#data">Your data</a><a class="d" href="https://github.com/hyunjae-labs/oh-my-mem">GitHub</a><a href="/ko" lang="ko" hreflang="ko">한국어</a><a class="btn small" href="/#install">Install</a></nav>
 <div class="in stage">
-<div class="say"><h1>You forget.<br>Your Claude<br>remembers.</h1><p>oh-my-mem gives Claude Code a memory that lasts. What you work out today is there in every session after it, so you never start from zero.</p>
+<div class="say"><h1>Since day one,<br>not one memory<br>it couldn’t find.</h1><p class="by">Hyunjae Lim, its maker, since March 2026</p><p>oh-my-mem remembers every conversation you have with Claude Code. Ask about something you said in passing three months ago, and Claude finds it. If the first search misses, it tries again in other words.</p>
 <div class="cta"><a class="btn" href="#install">Install with one command</a><a class="txt" href="#film">Watch it, 18 seconds</a></div></div>
-<div class="scenes"><p class="bar">An example in three scenes</p><ol>
-<li><h2>Monday</h2><p>The deploy keeps failing. You and Claude dig until you find it: it has to sync first. Fixed. You close the window.</p><p class="err">error: push refused (E417)</p></li>
-<li><h2>After you close it</h2><p>What you found out that day stays as a memory.</p><p class="sheet">Here, sync before you deploy.</p></li>
-<li><h2>Three weeks later, a new session</h2><p>You have forgotten. Claude still knows, and takes care of the sync.</p><p class="u">Deploy it.</p><p class="c">I’ll sync first. Last time the push was refused without it.</p></li>
-</ol><p class="bar">The scenes are made up. A real recording is further down.</p></div>
+<div class="scenes"><p class="bar">An example</p><ol>
+<li><h2>2 October</h2><p>You say one thing in passing and move on.</p><p class="u">One reminder a day is enough.</p></li>
+<li><h2>After you close the window</h2><p>You never wrote it down. It is still there.</p><p class="sheet">“One reminder a day is enough.”</p></li>
+<li><h2>Three months later, in another project</h2><p>You no longer know where you said it, or when.</p><p class="u">How often did we want to send reminders?</p><p class="c">Once a day. You decided that on 2 October.</p></li>
+</ol><p class="bar">The scene is made up. A real recording is further down.</p></div>
 </div></header>
 <main>
 <section class="ask"><div class="in">
-<h2>Every conversation, still there</h2>
+<h2>Thirty days later, nothing is gone</h2>
 <ul><li>How did we fix the login error last month?</li><li>Why did we decide against Redis for the queue?</li><li>What did I work on last Tuesday?</li></ul>
-<p>Close the window, switch projects, come back months later. Ask in your own words, and Claude finds it in all your past conversations, by words and by meaning. Those with Codex CLI and Antigravity CLI too.</p>
+<p>In the terminal, Claude Code deletes conversations after 30 days unless you change a setting. <span class="nb">oh-my-mem</span> keeps them. Close the window, switch projects, come back months later and ask in your own words. Your conversations with Codex CLI and Antigravity CLI are there too.</p>
 </div></section>
 
 <section class="film" id="film"><div class="in">
@@ -67,7 +67,7 @@
 <section class="vs"><div class="in">
 <h2>Claude Code already has a memory. Why this?</h2>
 <table><thead><tr><td></td><th scope="col">Claude Code’s auto memory</th><th scope="col">oh-my-mem</th></tr></thead><tbody>
-<tr><th scope="row">Past conversations</th><td data-l="Auto memory">Not part of it</td><td data-l="oh-my-mem">All of them, searchable by words and by meaning</td></tr><tr><th scope="row">Who writes it down</th><td data-l="Auto memory">Claude, when it thinks of it while working</td><td data-l="oh-my-mem">A background worker that reads every conversation afterwards</td></tr><tr><th scope="row">When Claude recalls it</th><td data-l="Auto memory">At the start: the first 200 lines or 25 KB of MEMORY.md. Other files when Claude decides to open them</td><td data-l="oh-my-mem">With your message, and after the commands that it is about</td></tr><tr><th scope="row">What it costs</th><td data-l="Auto memory">Nothing to set up, on by default</td><td data-l="oh-my-mem">Background calls on your plan, 1 to 2 GB of memory while you work</td></tr>
+<tr><th scope="row">Past conversations</th><td data-l="Auto memory">Not part of it</td><td data-l="oh-my-mem">All of them, kept and found by words and by meaning</td></tr><tr><th scope="row">Who writes it down</th><td data-l="Auto memory">Claude, when it thinks of it while working</td><td data-l="oh-my-mem">A background worker that reads every conversation afterwards</td></tr><tr><th scope="row">When Claude recalls it</th><td data-l="Auto memory">At the start: the first 200 lines or 25 KB of MEMORY.md. Other files when Claude decides to open them</td><td data-l="oh-my-mem">With your message, and after the commands that it is about</td></tr><tr><th scope="row">What it costs</th><td data-l="Auto memory">Nothing to set up, on by default</td><td data-l="oh-my-mem">Background calls on your plan, 1 to 2 GB of memory while you work</td></tr>
 </tbody></table>
 <p>Both work side by side.</p>
 </div></section>
