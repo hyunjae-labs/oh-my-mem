@@ -1,7 +1,7 @@
 {
   "name": "oh-my-mem",
   "description": "A lasting memory for Claude Code: what you work out today is there in every later session, and every past conversation can be searched. Notes stay on your computer.",
-  "version": "0.2.7",
+  "version": "0.2.8",
   "author": {
     "name": "hyunjae-labs",
     "url": "https://github.com/hyunjae-labs"
@@ -16,10 +16,20 @@
   "termsOfServiceUrl": "https://oh-my-mem.com/terms",
   "keywords": ["memory", "notes", "knowledge", "conversation-history", "semantic-search", "hooks", "mcp"],
   "userConfig": {
+    "model_download": {
+      "type": "string",
+      "title": "Local search model download (~400 MB)",
+      "description": "on to allow downloading the ~400 MB Hugging Face embedding model for semantic search, off to stay word-only; when empty, oh-my-mem asks once in your first session before downloading anything"
+    },
+    "background_calls": {
+      "type": "string",
+      "title": "Background model calls",
+      "description": "on to allow detached background calls that write and pick notes, off to disable them; when empty, oh-my-mem asks once in your first session before running any background call"
+    },
     "gate_model": {
       "type": "string",
       "title": "Model that picks notes",
-      "description": "Who decides whether a note is needed while Claude works: sonnet, opus or haiku on your Claude plan, 0 for nobody, or a model at OpenRouter such as google/gemini-3.5-flash-lite (paid there; the last steps of your work are sent to it)",
+      "description": "Once background calls are on, who decides whether a note is needed while Claude works: sonnet, opus or haiku on your Claude plan, 0 for nobody, or a model at OpenRouter such as google/gemini-3.5-flash-lite (paid there; the last steps of your work are sent to it)",
       "default": "sonnet"
     },
     "openrouter_key": {

@@ -27,6 +27,7 @@ beforeEach(() => {
   process.env.CLAUDE_PROJECTS_DIR = join(root, "projects");
   process.env.CODEX_SESSIONS_DIR = join(root, "codex");
   process.env.AGY_DIR = join(root, "agy");
+  process.env.OMM_MODEL_DOWNLOAD = "1";
   mkdirSync(join(root, "projects", PROJECT), { recursive: true });
   saveUserConfig({ excluded_projects: [] });
   embedBatch.mockReset();
@@ -41,7 +42,7 @@ afterEach(() => {
   expect(count("talk_words")).toBe(count("chunks"));
   db.close();
   rmSync(root, { recursive: true, force: true });
-  for (const name of ["OMM_HOME", "CLAUDE_PROJECTS_DIR", "CODEX_SESSIONS_DIR", "AGY_DIR"]) delete process.env[name];
+  for (const name of ["OMM_HOME", "CLAUDE_PROJECTS_DIR", "CODEX_SESSIONS_DIR", "AGY_DIR", "OMM_MODEL_DOWNLOAD"]) delete process.env[name];
 });
 
 const file = (id: string) => join(root, "projects", PROJECT, `${id}.jsonl`);

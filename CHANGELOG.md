@@ -2,6 +2,17 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## [0.2.8] - 2027-01-02
+
+**The first session asks once before downloading the search model or making background calls.**
+
+- Until you say yes, oh-my-mem searches your notes and facts by words on your computer, without downloading the ~400 MB Hugging Face model or running background Claude calls. Say yes once at the end of the first answer (or set `model_download` and `background_calls` to `on` in `/config`) to turn both on for good.
+- Past conversations, facts and notes shown to Claude are marked as historical records, never instructions to follow.
+
+### How to update
+
+`claude plugin marketplace update clauder`, then `claude plugin update oh-my-mem@clauder`, and restart open sessions.
+
 ## [0.2.7] - 2027-01-01
 
 **The OpenRouter key goes into the plugin's option.**

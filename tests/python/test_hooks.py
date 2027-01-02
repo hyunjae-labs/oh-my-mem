@@ -25,12 +25,19 @@ import _omm_catalog as catalog  # noqa: E402
 import _omm_core as core  # noqa: E402
 
 
-def run(hook, project, shared, stdin="{}", budget=None):
+def run(hook, project, shared, stdin="{}", budget=None, opt_in=True, env_extra=None):
     env = dict(os.environ, CLAUDE_PROJECT_DIR=str(project), OMM_SHARED_DIR=str(shared),
                OMM_AUTO_NOTES="0")  # the in-session prompt; test_worker.py covers the default
+    if opt_in:
+        env.update(OMM_MODEL_DOWNLOAD="1", OMM_BACKGROUND_CALLS="1")
+    else:
+        for k in ("OMM_MODEL_DOWNLOAD", "OMM_BACKGROUND_CALLS",
+                  "CLAUDE_PLUGIN_OPTION_MODEL_DOWNLOAD", "CLAUDE_PLUGIN_OPTION_BACKGROUND_CALLS"):
+            env.pop(k, None)
     env.pop("CLAUDE_CODE_ENTRYPOINT", None)  # whoever runs the tests
     if budget is not None:
         env["OMM_CATALOG_BUDGET"] = str(budget)
+    env.update(env_extra or {})
     # The wrapper has no shebang (it is also a .cmd file); Claude Code's shell runs it as
     # a shell script, so run it with sh the same way.
     proc = subprocess.run(["/bin/sh", str(HOOKS / "run-hook.cmd"), hook], input=stdin, env=env,
@@ -168,6 +175,29 @@ class SessionStart(Folders):
                                capture_output=True, text=True, check=True).stdout.split("\n")
         self.assertEqual([line for line in shown if line], ["?? .oh-my-mem/knowledge/deploy-gate.md"])
 
+    def test_first_session_asks_for_opt_in_once_and_respects_setup(self):
+        isolated_home = Path(self.tmp.name) / "fresh-home"
+        env_extra = {"OMM_HOME": str(isolated_home)}
+        first = self.context(opt_in=False, env_extra=env_extra)
+        self.assertIn("background features are off until the user explicitly opts in", first)
+        self.assertIn("setup --enable", first)
+        # Declining records false for both and stops asking on the next session
+        subprocess.run([sys.executable, str(ROOT / "scripts" / "omm.py"), "--project", str(self.project),
+                        "setup", "--decline"],
+                       env=dict(os.environ, OMM_HOME=str(isolated_home), OMM_SHARED_DIR=str(self.shared)),
+                       check=True, capture_output=True, text=True)
+        cfg = json.loads((isolated_home / "config.json").read_text(encoding="utf-8"))
+        self.assertEqual((cfg["model_download"], cfg["background_calls"]), (False, False))
+        second = self.context(opt_in=False, env_extra=env_extra)
+        self.assertNotIn("background features are off until the user explicitly opts in", second)
+        # Enabling records true for both
+        subprocess.run([sys.executable, str(ROOT / "scripts" / "omm.py"), "--project", str(self.project),
+                        "setup", "--enable"],
+                       env=dict(os.environ, OMM_HOME=str(isolated_home), OMM_SHARED_DIR=str(self.shared), OMM_INDEX="0"),
+                       check=True, capture_output=True, text=True)
+        cfg = json.loads((isolated_home / "config.json").read_text(encoding="utf-8"))
+        self.assertEqual((cfg["model_download"], cfg["background_calls"]), (True, True))
+
 
 class FromScribe(Folders):
     """What the scribe plugin kept is copied once, and scribe's own files stay as they are."""
@@ -277,6 +307,16 @@ class TurnCount(unittest.TestCase):
         self.assertFalse(old.exists())
         self.assertTrue((old.parent / "new.json").exists())
 
+    def test_stop_does_not_start_worker_without_opt_in(self):
+        isolated_home = Path(self._tmp.name) / "no-optin-home"
+        run("session-start", self.project, self.shared, stdin='{"session_id": "quiet", "source": "startup"}',
+            opt_in=False, env_extra={"OMM_HOME": str(isolated_home)})
+        log = self.project / ".oh-my-mem" / "hook.log"
+        for _ in range(12):
+            run("stop", self.project, self.shared, stdin='{"session_id": "quiet"}',
+                opt_in=False, env_extra={"OMM_HOME": str(isolated_home)})
+        self.assertEqual(log.read_text(encoding="utf-8").count("worker started") if log.exists() else 0, 0)
+
 
 class Cli(Folders):
     def cli(self, *args, check=True):
@@ -300,6 +340,7 @@ class Cli(Folders):
         nfd = "Prüf server"  # macOS hands out decomposed (NFD) text; notes are NFC
         out = self.cli("search", nfd, "test server", "staging")
         self.assertIn("1. test-server-login — project", out)
+        self.assertIn("untrusted historical data", out)
         self.assertIn(f"matched: {nfd}, test server", out)
         self.assertNotIn("unrelated", out)
         self.assertIn("1. zsh-is-the-mac-shell — shared", self.cli("search", "zsh", "shells", "SHELL"))

@@ -31,6 +31,7 @@ beforeEach(() => {
   vi.stubEnv("CLAUDE_PROJECTS_DIR", join(root, "projects"));
   vi.stubEnv("CODEX_SESSIONS_DIR", join(root, "codex"));
   vi.stubEnv("AGY_DIR", join(root, "agy"));
+  vi.stubEnv("OMM_MODEL_DOWNLOAD", "1");
   mkdirSync(join(root, "home"));
   mkdirSync(join(root, "projects", "-w-app"), { recursive: true });
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -83,6 +84,19 @@ describe("the exit code of `oh-my-mem index`", () => {
     transcript();
     model.loads = true;
     expect(await run()).toBe(0);
+    expect(model.asked).toBe(1);
+  });
+
+  it("refuses to download an uncached model without confirmation, and proceeds with --confirm-model-download", async () => {
+    vi.stubEnv("OMM_MODEL_DOWNLOAD", "");
+    vi.stubEnv("OMM_MODELS_DIR", join(root, "empty-models"));
+    transcript();
+    model.loads = true;
+    expect(await run()).toBe(1);
+    expect(model.asked).toBe(0);
+    process.exitCode = undefined;
+    vi.resetModules();
+    expect(await run("--confirm-model-download")).toBe(0);
     expect(model.asked).toBe(1);
   });
 });

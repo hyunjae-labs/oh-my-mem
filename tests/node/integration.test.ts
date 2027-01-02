@@ -182,6 +182,7 @@ beforeAll(() => {
   writeFileSync(join(projectPath, `${SESSION_ID}.jsonl`), realisticJsonl(SESSION_ID));
 
   // No exclusions — project is indexed by default (opt-out model)
+  process.env.OMM_MODEL_DOWNLOAD = "1";
   saveUserConfig({ excluded_projects: [] });
 
   db = makeDb();
@@ -194,6 +195,7 @@ afterAll(() => {
   delete process.env.OMM_HOME;
   delete process.env.CODEX_SESSIONS_DIR;
   delete process.env.AGY_DIR;
+  delete process.env.OMM_MODEL_DOWNLOAD;
 });
 
 // ── tests ────────────────────────────────────────────────────────────────────

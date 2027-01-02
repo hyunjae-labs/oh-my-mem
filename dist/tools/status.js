@@ -1,5 +1,5 @@
 import { statSync } from "node:fs";
-import { CONFIG } from "../config.js";
+import { CONFIG, isModelCached, isModelDownloadAllowed } from "../config.js";
 import { getIndexProgress } from "./index-tool.js";
 import { getIndexedSessionCount } from "../db/queries.js";
 import { NOT_IMPORTED, toolResult } from "./helpers.js";
@@ -68,6 +68,15 @@ export function handleStatus(db) {
                     return String(err);
                 }
             })(),
+            model_cached: (() => {
+                try {
+                    return isModelCached(getDbEmbeddingPreset(db, { warnOnMismatch: false }));
+                }
+                catch {
+                    return false;
+                }
+            })(),
+            model_download_confirmed: isModelDownloadAllowed(),
         },
     };
     return toolResult(result);

@@ -1,6 +1,6 @@
 import type { Db } from "../db/sqlite.js";
 import { statSync } from "node:fs";
-import { CONFIG } from "../config.js";
+import { CONFIG, isModelCached, isModelDownloadAllowed } from "../config.js";
 import { getIndexProgress } from "./index-tool.js";
 import { getIndexedSessionCount } from "../db/queries.js";
 import { NOT_IMPORTED, toolResult } from "./helpers.js";
@@ -67,6 +67,10 @@ export function handleStatus(db: Db | null): { content: Array<{ type: string; te
       embedding_model: (() => {
         try { return getDbEmbeddingPreset(db, { warnOnMismatch: false }).name; } catch (err) { return String(err); }
       })(),
+      model_cached: (() => {
+        try { return isModelCached(getDbEmbeddingPreset(db, { warnOnMismatch: false })); } catch { return false; }
+      })(),
+      model_download_confirmed: isModelDownloadAllowed(),
     },
   };
 

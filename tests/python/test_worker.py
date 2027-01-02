@@ -67,7 +67,7 @@ def make_shim_bin(base):
 
 def run_hook(hook, project, shared, stdin="{}", env_extra=None, shim=None):
     env = dict(os.environ, CLAUDE_PROJECT_DIR=str(project), OMM_SHARED_DIR=str(shared),
-               OMM_AUTO_NOTES="0")
+               OMM_AUTO_NOTES="0", OMM_BACKGROUND_CALLS="1", OMM_MODEL_DOWNLOAD="1")
     env.pop("OMM_WORKER", None)
     if shim is not None:
         env["PATH"] = str(shim)
@@ -1443,6 +1443,19 @@ class HookLaunchers(WorkerBase):
                         stdin=json.dumps({"session_id": "x"}), shim=shim)
         self.assertEqual((proc.returncode, proc.stdout), (0, ""))
         self.assertFalse((self.root / "hook.log").exists())
+
+    def test_hooks_do_not_spawn_worker_without_background_opt_in(self):
+        write_transcript(self.transcript, [user_event("turn before opt-in")])
+        shim = make_shim_bin(self.base)
+        no_opt = {"OMM_BACKGROUND_CALLS": "", "OMM_TALKS_DB": str(self.base / "absent.db")}
+        for hook, sid in (("session-start", "noopt1"), ("pre-compact", "noopt2"), ("session-end", "noopt3")):
+            payload = json.dumps({"session_id": sid, "transcript_path": str(self.transcript)})
+            proc = run_hook(hook, self.project, self.shared, stdin=payload, shim=shim, env_extra=no_opt)
+            self.assertEqual(proc.returncode, 0, hook)
+            self.assertTrue((self.root / "cursors" / (sid + ".json")).exists(), hook)
+        time.sleep(0.3)
+        log_text = (self.root / "hook.log").read_text(encoding="utf-8") if (self.root / "hook.log").exists() else ""
+        self.assertNotIn("claude CLI not found", log_text)
 
 
 if __name__ == "__main__":

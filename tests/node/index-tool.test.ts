@@ -81,6 +81,7 @@ beforeEach(() => {
   process.env.AGY_DIR = join(tempDir, "agy-empty");
 
   // Ensure a clean config for each test
+  process.env.OMM_MODEL_DOWNLOAD = "1";
   saveUserConfig({ excluded_projects: [] });
 });
 
@@ -90,6 +91,8 @@ afterEach(() => {
   delete process.env.OMM_HOME;
   delete process.env.CODEX_SESSIONS_DIR;
   delete process.env.AGY_DIR;
+  delete process.env.OMM_MODEL_DOWNLOAD;
+  delete process.env.OMM_MODELS_DIR;
 });
 
 function makeCodexSession(dir: string, filename: string, cwd: string, userText: string): void {
@@ -523,6 +526,19 @@ describe("handleIndex", () => {
     delete process.env.CLAUDE_PROJECTS_DIR;
     db.close();
   }, 60000);
+
+  it("requires explicit confirmation before downloading an uncached model", async () => {
+    delete process.env.OMM_MODEL_DOWNLOAD;
+    process.env.OMM_MODELS_DIR = join(tempDir, "empty-models");
+    const db = makeDb();
+
+    const blocked = JSON.parse((await handleIndex(db, {})).content[0].text);
+    expect(blocked.status).toBe("confirmation_required");
+    expect(loadUserConfig().model_download).toBeUndefined();
+    expect(existsSync(join(home, "index.lock"))).toBe(false);
+
+    db.close();
+  });
 });
 
 describe("handleIndex with agy (Google Antigravity CLI) conversations", () => {

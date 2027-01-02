@@ -17,9 +17,9 @@ oh-my-mem remembers every conversation you have with Claude Code. Ask about some
 claude plugin install oh-my-mem --marketplace hyunjae-labs/clauder
 ```
 
-Then start a new session and work as usual. There is nothing to write down and no file to look after.
+Then start a new session and work as usual. At the end of your first answer Claude asks once whether to download the local search model (about 400 MB, once from Hugging Face) and turn on background note-taking; say yes once and there is nothing else to look after.
 
-It needs Claude Code 2.1.292 or later, Python 3.8 or later and Node.js 22.16 or later, on macOS or Linux. In the background it downloads a search model once from Hugging Face (about 400 MB). [clauder](https://github.com/hyunjae-labs/clauder) is the author's list of plugins.
+It needs Claude Code 2.1.292 or later, Python 3.8 or later and Node.js 22.16 or later, on macOS or Linux. [clauder](https://github.com/hyunjae-labs/clauder) is the author's list of plugins.
 
 <details><summary>Inside a session, or with an older Claude Code</summary>
 

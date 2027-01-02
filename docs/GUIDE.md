@@ -69,11 +69,14 @@ python3 <plugin folder>/scripts/omm.py --project . learn --days 14
 omm.py facts [words]        facts of this project, with their ids       omm.py forget <id>   delete facts
 omm.py search <words>       notes                                       omm.py decide        changes that wait for you
 omm.py tidy --dry-run       notes that say the same, only shown         omm.py tidy --undo <name>   bring one back
+omm.py setup --enable       turn on model download and background calls omm.py setup --decline      stay word-only
 ```
 
 Notes are Markdown files: edit or delete them as you like. To remove everything, delete `~/.oh-my-mem` and the `.oh-my-mem` folders of your projects. Files and tables: [DATA.md](DATA.md).
 
 ## Settings
+
+**Model download and background calls** wait for your yes in the first session (`omm.py setup --enable` turns both on, `--decline` keeps word-only search and stops asking). You can also set `model_download` and `background_calls` to `on` or `off` in `/config` or with `claude plugin configure`.
 
 **The model that decides whether a note is needed** is an option of the plugin. Ask Claude to change it, pick it in `/config` in the terminal, or run:
 

@@ -17,9 +17,9 @@ oh-my-mem은 Claude Code와 나눈 모든 대화를 기억합니다. 석 달 전
 claude plugin install oh-my-mem --marketplace hyunjae-labs/clauder
 ```
 
-새 세션을 열고 평소처럼 일하면 됩니다. 따로 적거나 손볼 파일은 없습니다.
+새 세션을 열고 평소처럼 일하면 됩니다. 첫 답 끝에서 검색 모델(약 400MB, Hugging Face에서 한 번 내려받음)과 뒤에서 메모 적기를 켤지 한 번 물어보니, 켜겠다고 답하면 그 뒤로 따로 손볼 파일은 없습니다.
 
-Claude Code 2.1.292 이상, Python 3.8 이상, Node.js 22.16 이상이 필요하고 macOS와 Linux에서 됩니다. 검색 모델(약 400MB)은 뒤에서 한 번만 Hugging Face에서 내려받습니다. [clauder](https://github.com/hyunjae-labs/clauder)는 만든 사람의 플러그인 모음입니다.
+Claude Code 2.1.292 이상, Python 3.8 이상, Node.js 22.16 이상이 필요하고 macOS와 Linux에서 됩니다. [clauder](https://github.com/hyunjae-labs/clauder)는 만든 사람의 플러그인 모음입니다.
 
 <details><summary>세션 안에서 설치하거나 Claude Code가 더 오래된 버전일 때</summary>
 

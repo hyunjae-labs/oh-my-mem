@@ -25,7 +25,7 @@ class GateTest(unittest.TestCase):
         self.home = _home.TempDir()
         self.addCleanup(self.home.cleanup)
         env = {k: v for k, v in os.environ.items() if k not in ("OMM_GATE", "OPENROUTER_API_KEY") and not k.startswith("CLAUDE_PLUGIN_OPTION_")}
-        self.set_env(dict(env, OMM_HOME=self.home.name))
+        self.set_env(dict(env, OMM_HOME=self.home.name, OMM_BACKGROUND_CALLS="1"))
         self.claude, self.sent = [], []
 
     def set_env(self, env):
@@ -55,9 +55,18 @@ class GateTest(unittest.TestCase):
             self.assertFalse(gate.wanted(), nobody)
 
     def test_a_claude_model_never_goes_to_openrouter(self):
-        self.set_env({"CLAUDE_PLUGIN_OPTION_GATE_MODEL": "opus", "CLAUDE_PLUGIN_OPTION_OPENROUTER_KEY": "k", "OMM_HOME": self.home.name})
+        self.set_env({"CLAUDE_PLUGIN_OPTION_GATE_MODEL": "opus", "CLAUDE_PLUGIN_OPTION_OPENROUTER_KEY": "k",
+                      "OMM_HOME": self.home.name, "OMM_BACKGROUND_CALLS": "1"})
         self.decide()
         self.assertEqual((self.claude, self.sent), (["opus"], []))
+
+    def test_requires_explicit_opt_in_before_any_call(self):
+        os.environ.pop("OMM_BACKGROUND_CALLS", None)
+        os.environ.update(CLAUDE_PLUGIN_OPTION_GATE_MODEL=FLASH, CLAUDE_PLUGIN_OPTION_OPENROUTER_KEY="k")
+        self.assertFalse(gate.wanted())
+        with self.assertRaisesRegex(gate.NoAnswer, "not enabled"):
+            self.decide()
+        self.assertEqual((self.claude, self.sent), ([], []))
 
     def test_every_request_asks_for_no_storage_and_no_training(self):
         os.environ.update(CLAUDE_PLUGIN_OPTION_GATE_MODEL=FLASH, CLAUDE_PLUGIN_OPTION_OPENROUTER_KEY="k")

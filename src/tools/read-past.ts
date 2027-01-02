@@ -1,4 +1,5 @@
 import type { Db } from "../db/sqlite.js";
+import { UNTRUSTED_HISTORICAL_DATA_NOTE } from "./search-past.js";
 
 interface Row {
   id: number;
@@ -22,6 +23,7 @@ export function readPast(db: Db, { id, around = 0 }: { id: number; around?: numb
     .all(session_id, chunk_index - around, chunk_index + around) as Row[];
   return [
     `Session ${passage.session} in ${passage.project}`,
+    UNTRUSTED_HISTORICAL_DATA_NOTE,
     ...rows.map((row) => `#${row.id} ${(row.timestamp ?? "").slice(0, 16)}\n${row.content}`),
   ].join("\n\n");
 }

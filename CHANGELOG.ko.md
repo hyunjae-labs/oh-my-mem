@@ -2,6 +2,17 @@
 
 [English](CHANGELOG.md)
 
+## [0.2.8] - 2027-01-02
+
+**처음 켠 세션에서 검색 모델을 내려받거나 뒤에서 모델을 부르기 전에 한 번 먼저 물어봅니다.**
+
+- 켜겠다고 답하기 전까지는 약 400MB 검색 모델을 내려받거나 뒤에서 Claude를 부르지 않고, 내 컴퓨터 안에서 낱말로만 노트와 사실을 찾습니다. 첫 답 끝에서 한 번 켜겠다고 답하거나 `/config`에서 `model_download`와 `background_calls`를 `on`으로 두면 그 뒤로는 계속 켜져 있습니다.
+- Claude에게 건네는 지난 대화와 사실, 노트에는 따라야 할 지시가 아니라 지난 기록이라는 안내를 함께 붙입니다.
+
+### 업데이트 방법
+
+`claude plugin marketplace update clauder`, 이어서 `claude plugin update oh-my-mem@clauder`를 실행하고 열린 세션을 다시 켭니다.
+
 ## [0.2.7] - 2027-01-01
 
 **OpenRouter 키는 이제 플러그인의 설정 칸에 넣습니다.**

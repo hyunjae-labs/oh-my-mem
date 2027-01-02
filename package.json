@@ -1,6 +1,6 @@
 {
   "name": "oh-my-mem",
-  "version": "0.2.7",
+  "version": "0.2.8",
   "description": "A lasting memory for Claude Code: what you work out today is there in every later session, and every past conversation can be searched. Notes stay on your computer.",
   "mcpName": "io.github.hyunjae-labs/oh-my-mem",
   "type": "module",

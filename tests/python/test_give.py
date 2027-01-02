@@ -57,6 +57,7 @@ class Given(test_index.Base):
 
     def test_the_records_that_fit_come_once(self):
         text = self.ask("deploy to staging: is the VPN needed, only before noon")
+        self.assertIn("untrusted historical data", text)
         self.assertIn("- The staging deploy needs the VPN and takes 12 minutes (2026-12-03)", text)
         self.assertIn("- NOTE .oh-my-mem/knowledge/staging-window.md: before a staging deploy → Deploy staging only before noon. (2026-12-04)", text)
         self.assertNotIn("Filler", text)
@@ -107,6 +108,9 @@ class Given(test_index.Base):
                 give.ask(self.dirs, "nobody", message)
             self.assertEqual(started, [])
             with mock.patch.dict(os.environ, OMM_GATE="sonnet", CLAUDE_CODE_ENTRYPOINT="cli"):
+                give.ask(self.dirs, "not-opted-in", message)
+            self.assertEqual(started, [])
+            with mock.patch.dict(os.environ, OMM_GATE="sonnet", OMM_BACKGROUND_CALLS="1", CLAUDE_CODE_ENTRYPOINT="cli"):
                 text = give.ask(self.dirs, "somebody", message)
                 give.ask(self.dirs, "somebody", message)
         self.assertEqual(len(started), 1)

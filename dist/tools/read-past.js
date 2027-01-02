@@ -1,3 +1,4 @@
+import { UNTRUSTED_HISTORICAL_DATA_NOTE } from "./search-past.js";
 /** The answer of the read_past tool: a passage whole, with `around` passages on each side. */
 export function readPast(db, { id, around = 0 }) {
     const passage = db
@@ -12,6 +13,7 @@ export function readPast(db, { id, around = 0 }) {
         .all(session_id, chunk_index - around, chunk_index + around);
     return [
         `Session ${passage.session} in ${passage.project}`,
+        UNTRUSTED_HISTORICAL_DATA_NOTE,
         ...rows.map((row) => `#${row.id} ${(row.timestamp ?? "").slice(0, 16)}\n${row.content}`),
     ].join("\n\n");
 }

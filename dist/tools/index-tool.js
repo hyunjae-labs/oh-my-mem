@@ -1,7 +1,7 @@
 import { existsSync, openSync, closeSync, readSync, unlinkSync, readFileSync, writeFileSync, mkdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { Db } from "../db/sqlite.js";
-import { CONFIG } from "../config.js";
+import { CONFIG, isModelCached, isModelDownloadAllowed, loadUserConfig, saveUserConfig } from "../config.js";
 import { upsertProject, upsertSession, insertChunkWithVector, updateSessionMetadata, deleteSessionChunks, fillTalkWords, } from "../db/queries.js";
 import { parseLine, parseCodexLine } from "../indexer/parser.js";
 import { groupIntoLogicalTurns, chunkTurns } from "../indexer/chunker.js";
@@ -12,7 +12,6 @@ import { Records, syncRecordVectors } from "../search/records.js";
 import { importLore } from "./import-lore.js";
 import { scanProjects, scanSessions, needsReindex, scanCodexProjectsAndSessions } from "../indexer/scanner.js";
 import { scanAgyProjectsAndSessions, readAgyConversation, agyStepCount } from "../indexer/agy.js";
-import { loadUserConfig } from "../config.js";
 import { claudeDirName } from "../utils/path.js";
 import { isStale } from "../utils/process.js";
 import { toolResult } from "./helpers.js";
@@ -159,6 +158,20 @@ export async function handleIndex(db, params) {
             db = getDb(CONFIG.dbPath);
         }
         userConfig = loadUserConfig();
+        if (params.confirm_model_download === true && userConfig.model_download !== true) {
+            userConfig = { ...userConfig, model_download: true };
+            saveUserConfig(userConfig);
+        }
+        const preset = getDbEmbeddingPreset(db, { warnOnMismatch: false });
+        if (!isModelCached(preset) && !isModelDownloadAllowed()) {
+            releaseLock(home);
+            return toolResult({
+                status: "confirmation_required",
+                model: preset.modelId,
+                approx_size_mb: 400,
+                message: "Indexing requires a one-time ~400 MB embedding model download from Hugging Face. Ask the user for explicit confirmation first, then call index with confirm_model_download: true (or pass --confirm-model-download on the CLI).",
+            });
+        }
     }
     catch (err) {
         releaseLock(home);

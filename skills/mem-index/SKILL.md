@@ -24,13 +24,14 @@ Codex sessions are grouped by `cwd` (read from each file's `session_meta` line) 
 
 If the user has never used oh-my-mem indexing before, or asks to index without context, walk them through:
 
-1. **Check current state first** -- call `status` to see if anything is indexed (`db.total_sessions`), then `manage_projects(action: "list")` to see available projects.
+1. **Check current state first** -- call `status` to see if anything is indexed (`db.total_sessions`, `db.model_cached`, `db.model_download_confirmed`), then `manage_projects(action: "list")` to see available projects.
 2. **Explain what they're looking at:**
    - Every project in the list, by name: one that the user does not see is one they cannot decide about. Grouping by folder is fine.
    - Which of them are excluded. By default, all are indexed.
+   - If `db.model_cached` and `db.model_download_confirmed` are both false, explain that indexing downloads the local embedding model (~400 MB from Hugging Face) once.
 3. **Ask what they want:**
-   - Index everything (just run `index()`)? Exclude certain projects first?
-4. **Execute based on their answer.**
+   - Confirm downloading the ~400 MB search model (when not cached/confirmed yet) and index everything? Exclude certain projects first?
+4. **Execute based on their answer** -- pass `confirm_model_download: true` to `index(...)` only after the user explicitly confirms the download.
 
 Do not skip the explanation step. The user needs to understand what's happening.
 
@@ -38,7 +39,7 @@ Do not skip the explanation step. The user needs to understand what's happening.
 
 | User intent | Tool call | Existing data |
 |-------------|-----------|---------------|
-| Index everything (default) | `index()` -- incremental index for all non-excluded projects | Preserved |
+| Index everything (after model download is confirmed/cached) | `index()` (or `index(confirm_model_download: true)` on first confirmed download) | Preserved |
 | Index a specific project | `index(project: "<dir_name>")` -- indexes that project (even if excluded) | Preserved |
 | Read everything again | `index(mode: "rebuild")` -- reads every transcript on disk again and replaces those conversations | Preserved, also conversations whose transcript is gone |
 | Stop running index | `index(mode: "cancel")` | -- |
@@ -65,8 +66,8 @@ After starting indexing, check progress with `status`: running/idle state, sessi
 
 ## Automatic Behavior
 
-These happen without user intervention:
-- **Hooks:** Every start and end of a session triggers a background incremental index for all non-excluded projects, keeping the index fresh.
+Once the user has opted into the model download (`omm.py setup --enable`, `--model-download on`, or `index(confirm_model_download: true)`):
+- **Hooks:** Every start and end of a session triggers a background incremental index for all non-excluded projects, keeping the index fresh. Without opt-in, hooks never download the model.
 - **Nothing expires:** Conversations stay in the index when their transcript or project folder is deleted, and exclusions stay until the user includes the project again.
 - **Interrupted runs:** The next run picks up whatever an interrupted one did not finish.
 - **Empty session handling:** Sessions with no searchable content are marked as processed and hidden.

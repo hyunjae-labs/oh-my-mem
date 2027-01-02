@@ -35,7 +35,7 @@ class Clues(unittest.TestCase):
 class Base(test_index.Base):
     def setUp(self):
         super().setUp()
-        config = mock.patch.dict(os.environ, CLAUDE_CONFIG_DIR=str(self.base / "config"), OMM_GATE="0")  # no model is asked
+        config = mock.patch.dict(os.environ, CLAUDE_CONFIG_DIR=str(self.base / "config"), OMM_GATE="0", OMM_BACKGROUND_CALLS="1")  # no model is asked
         config.start()
         self.addCleanup(config.stop)
         self.note(self.shared, "npm-publish-rules", "before a release to npm", "Publish from the clean checkout. " + "Then wait. " * 200, updated="2026-12-04")
@@ -71,6 +71,7 @@ class Step(Base):
     def test_a_note_steps_in_at_the_call_it_is_about(self):
         text = self.step("cd dist && npm publish --provenance 123456")
         self.assertIn("about what you are doing now", text)
+        self.assertIn("untrusted historical data", text)
         self.assertIn("shared/npm-publish-rules.md: before a release to npm → Publish from the clean checkout. Then wait.", text)
         self.assertTrue(text.endswith("… (2026-12-04)"))
         self.assertLess(len(text), watch.SHOWN + 400)
@@ -97,7 +98,7 @@ class Step(Base):
 
     def test_clues_and_meaning_need_each_other(self):
         note, asked = "shared/npm-publish-rules", []
-        with mock.patch.dict(os.environ, OMM_GATE="sonnet", CLAUDE_CODE_ENTRYPOINT="cli"), \
+        with mock.patch.dict(os.environ, OMM_GATE="sonnet", OMM_BACKGROUND_CALLS="1", CLAUDE_CODE_ENTRYPOINT="cli"), \
                 mock.patch.object(gate, "start", lambda session, story, notes, sure: asked.append([n[0] for n in notes])):
             self.assertEqual(self.step("make release", near={note: watch.USUAL + 4 * watch.SPREAD}), "")  # close, but no clue
             self.assertEqual(asked, [])
@@ -111,7 +112,7 @@ class Step(Base):
 
     def test_a_clear_match_waits_for_the_model_too(self):
         asked = []
-        with mock.patch.dict(os.environ, OMM_GATE="sonnet", CLAUDE_CODE_ENTRYPOINT="cli"), \
+        with mock.patch.dict(os.environ, OMM_GATE="sonnet", OMM_BACKGROUND_CALLS="1", CLAUDE_CODE_ENTRYPOINT="cli"), \
                 mock.patch.object(gate, "start", lambda session, story, notes, sure: asked.append((notes, sure))):
             self.assertEqual(self.step("npm publish --provenance 1"), "")
             self.assertEqual(self.step("npm publish --provenance 2"), "")  # not asked again so soon
@@ -254,6 +255,19 @@ class Count(Base):
             launch.count_clues()
         subprocess.run(started[0], check=True)
         self.assertEqual(self.counted(), {"": 0})
+
+    def test_index_talks_runs_only_after_model_download_opt_in(self):
+        started = []
+        with mock.patch.object(launch.core, "start_detached", lambda cmd, **_: started.append(cmd)), \
+                mock.patch.object(launch.shutil, "which", lambda _: "/usr/bin/node"), \
+                mock.patch.object(launch.os.path, "isfile", lambda _: True), \
+                mock.patch.dict(os.environ, OMM_INDEX="1"):
+            os.environ.pop("OMM_MODEL_DOWNLOAD", None)
+            launch.index_talks()
+            self.assertEqual(started, [])
+            with mock.patch.dict(os.environ, OMM_MODEL_DOWNLOAD="1"):
+                launch.index_talks()
+            self.assertEqual(len(started), 1)
 
     def test_only_the_last_ones(self):
         for i in range(5):

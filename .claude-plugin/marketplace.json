@@ -9,7 +9,7 @@
     {
       "name": "oh-my-mem",
       "description": "A lasting memory for Claude Code: what you work out today is there in every later session, and every past conversation can be searched. Notes stay on your computer.",
-      "version": "0.2.7",
+      "version": "0.2.8",
       "source": "./",
       "author": {
         "name": "hyunjae-labs"

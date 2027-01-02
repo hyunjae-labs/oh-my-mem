@@ -1,6 +1,17 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeAll, afterAll } from "vitest";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { EMBEDDING_PRESETS } from "../../src/config.js";
-import { cleanText, embedAll, getEmbedder, resolveDevice, type DeviceProbe } from "../../src/embedder/index.js";
+import { cleanText, embedAll, getEmbedder, ModelDownloadNotConfirmedError, resolveDevice, type DeviceProbe } from "../../src/embedder/index.js";
+
+beforeAll(() => {
+  process.env.OMM_MODEL_DOWNLOAD = "1";
+});
+
+afterAll(() => {
+  delete process.env.OMM_MODEL_DOWNLOAD;
+});
 
 describe("Embedder", () => {
   it("embeds a single text and returns 384d vector", async () => {
@@ -103,5 +114,24 @@ describe("resolveDevice", () => {
   it("honours an explicit OMM_DEVICE", () => {
     expect(resolveDevice("cuda", linux(false, false))).toEqual({ device: "cuda" });
     expect(resolveDevice(" CPU ", linux(true, true))).toEqual({ device: "cpu" });
+  });
+
+  it("blocks remote download when model is not cached and user has not opted in", async () => {
+    const emptyModels = mkdtempSync(join(tmpdir(), "omm-empty-models-"));
+    const prevDownload = process.env.OMM_MODEL_DOWNLOAD;
+    const prevModels = process.env.OMM_MODELS_DIR;
+    try {
+      process.env.OMM_MODEL_DOWNLOAD = "0";
+      process.env.OMM_MODELS_DIR = emptyModels;
+      await expect(getEmbedder({ ...EMBEDDING_PRESETS["e5-small"], name: "uncached-e5-test" })).rejects.toBeInstanceOf(
+        ModelDownloadNotConfirmedError
+      );
+    } finally {
+      if (prevDownload === undefined) delete process.env.OMM_MODEL_DOWNLOAD;
+      else process.env.OMM_MODEL_DOWNLOAD = prevDownload;
+      if (prevModels === undefined) delete process.env.OMM_MODELS_DIR;
+      else process.env.OMM_MODELS_DIR = prevModels;
+      rmSync(emptyModels, { recursive: true, force: true });
+    }
   });
 });

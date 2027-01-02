@@ -69,11 +69,14 @@ python3 <플러그인 폴더>/scripts/omm.py --project . learn --days 14
 omm.py facts [낱말]     이 프로젝트의 사실과 번호      omm.py forget <번호>   사실 지우기
 omm.py search <낱말>    노트 찾기                     omm.py decide          내 결정을 기다리는 것
 omm.py tidy --dry-run   같은 말을 하는 노트 보기만     omm.py tidy --undo <이름>  합친 노트 되돌리기
+omm.py setup --enable   모델 내려받기와 백그라운드 켜기 omm.py setup --decline     낱말 검색만 쓰기
 ```
 
 노트는 Markdown 파일이라 마음대로 고치고 지워도 됩니다. 모두 없애려면 `~/.oh-my-mem`과 프로젝트마다 있는 `.oh-my-mem` 폴더를 지우면 됩니다. 파일과 표: [DATA.md](DATA.md) (영어)
 
 ## 설정
+
+**검색 모델 내려받기와 뒤에서 부르는 모델 호출**은 첫 세션에서 내가 켜겠다고 한 뒤부터 돕니다(`omm.py setup --enable`은 둘 다 켜고, `--decline`은 낱말 검색만 남기고 더 묻지 않습니다). 터미널의 `/config`나 `claude plugin configure`에서 `model_download`, `background_calls`를 `on`이나 `off`로 바꿀 수도 있습니다.
 
 **노트가 필요한지 가리는 모델**은 플러그인의 설정 칸에서 고릅니다. Claude에게 바꿔 달라고 하거나, 터미널의 `/config`에서 고르거나, 이 명령을 씁니다.
 

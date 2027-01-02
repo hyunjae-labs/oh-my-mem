@@ -173,6 +173,7 @@ function importSettings(path: string): void {
   const own = loadUserConfig();
   const embedding_model = own.embedding_model ?? lore.embedding_model;
   saveUserConfig({
+    ...own,
     excluded_projects: [...new Set([...own.excluded_projects, ...(lore.excluded_projects ?? [])])],
     ...(embedding_model && { embedding_model }),
   });

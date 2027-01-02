@@ -36,6 +36,7 @@ beforeEach(() => {
   vi.stubEnv("CLAUDE_PROJECTS_DIR", join(root, "projects"));
   vi.stubEnv("CODEX_SESSIONS_DIR", join(root, "none"));
   vi.stubEnv("AGY_DIR", join(root, "none"));
+  vi.stubEnv("OMM_MODEL_DOWNLOAD", "1");
   mkdirSync(join(root, "lore"));
   writeFileSync(join(root, "lore", "config.json"), JSON.stringify({ indexed_projects: ["-old"], excluded_projects: ["-w-secret"], embedding_model: "e5-small" }));
   lore = loreDb(join(root, "lore", "lore.db"));

@@ -1,7 +1,7 @@
 import { existsSync, openSync, closeSync, readSync, unlinkSync, readFileSync, writeFileSync, mkdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { Db } from "../db/sqlite.js";
-import { CONFIG } from "../config.js";
+import { CONFIG, isModelCached, isModelDownloadAllowed, loadUserConfig, saveUserConfig } from "../config.js";
 import {
   upsertProject,
   upsertSession,
@@ -25,7 +25,6 @@ import { scanProjects, scanSessions, needsReindex, scanCodexProjectsAndSessions 
 import type { SessionInfo } from "../indexer/scanner.js";
 import { scanAgyProjectsAndSessions, readAgyConversation, agyStepCount } from "../indexer/agy.js";
 
-import { loadUserConfig } from "../config.js";
 import { claudeDirName } from "../utils/path.js";
 import { isStale } from "../utils/process.js";
 import { toolResult } from "./helpers.js";
@@ -168,6 +167,7 @@ let cancelRequested = false;
 export interface IndexParams {
   mode?: "rebuild" | "cancel";
   project?: string;
+  confirm_model_download?: boolean;
 }
 
 /** `db` is null while the conversations of lore wait to be imported: they are, before anything is indexed. */
@@ -217,6 +217,21 @@ export async function handleIndex(
       db = getDb(CONFIG.dbPath);
     }
     userConfig = loadUserConfig();
+    if (params.confirm_model_download === true && userConfig.model_download !== true) {
+      userConfig = { ...userConfig, model_download: true };
+      saveUserConfig(userConfig);
+    }
+    const preset = getDbEmbeddingPreset(db, { warnOnMismatch: false });
+    if (!isModelCached(preset) && !isModelDownloadAllowed()) {
+      releaseLock(home);
+      return toolResult({
+        status: "confirmation_required",
+        model: preset.modelId,
+        approx_size_mb: 400,
+        message:
+          "Indexing requires a one-time ~400 MB embedding model download from Hugging Face. Ask the user for explicit confirmation first, then call index with confirm_model_download: true (or pass --confirm-model-download on the CLI).",
+      });
+    }
   } catch (err) {
     releaseLock(home);
     throw err;

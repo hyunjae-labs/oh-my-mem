@@ -31,9 +31,9 @@ def model():
 
 
 def wanted():
-    """Not in a headless run: a script that calls Claude a hundred times must not pay for a hundred more."""
+    """Only after explicit user opt-in, and never in a headless run."""
     import _omm_give as give
-    return model().lower() not in ("0", "off", "none") and not give.is_scripted()
+    return core.background_calls_enabled() and model().lower() not in ("0", "off", "none") and not give.is_scripted()
 
 
 def start(session, story, notes, sure=False):
@@ -63,7 +63,9 @@ def main(path):
 
 
 def decide(text):
-    """The model's answer."""
+    """The model's answer. Refuses unless the user opted into background calls."""
+    if not core.background_calls_enabled():
+        raise NoAnswer("background calls are not enabled")
     name = model()
     if "/" in name:
         if time.time() - trouble().get("at", 0) >= REST:

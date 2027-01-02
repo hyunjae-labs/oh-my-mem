@@ -2,7 +2,7 @@ import type { FeatureExtractionPipeline } from "@huggingface/transformers";
 import { existsSync, readdirSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
-import { CONFIG, type EmbeddingPreset } from "../config.js";
+import { CONFIG, isModelCached, isModelDownloadAllowed, type EmbeddingPreset } from "../config.js";
 import { EmbedderProcess } from "./client.js";
 
 // One pipeline per preset, created lazily and shared.
@@ -33,13 +33,33 @@ export class CutOffModelError extends Error {
   }
 }
 
+/** The model is not cached locally and the user has not opted into downloading it yet. */
+export class ModelDownloadNotConfirmedError extends Error {
+  constructor() {
+    super(
+      "Downloading the ~400 MB search model from Hugging Face requires explicit user confirmation. " +
+        "Ask the user first, then call index with confirm_model_download: true (or run `omm.py setup --enable`)."
+    );
+  }
+}
+
 async function createPipeline(preset: EmbeddingPreset, device: string): Promise<FeatureExtractionPipeline> {
+  const cached = isModelCached(preset);
+  const allowRemote = isModelDownloadAllowed();
+  if (!cached && !allowRemote) {
+    throw new ModelDownloadNotConfirmedError();
+  }
   // Loaded here so that the MCP server, which embeds in another process, never loads it
   const { env, pipeline } = await import("@huggingface/transformers");
   env.cacheDir = CONFIG.modelsDir;
+  env.allowRemoteModels = allowRemote;
   // Cast keeps tsc from expanding pipeline()'s huge overload union (TS2590)
   const load = (): Promise<FeatureExtractionPipeline> =>
-    (pipeline as any)("feature-extraction", preset.modelId, { dtype: preset.dtype, device });
+    (pipeline as any)("feature-extraction", preset.modelId, {
+      dtype: preset.dtype,
+      device,
+      local_files_only: !allowRemote,
+    });
   const p = await load().catch((err) => {
     if (!isCutOff(err) || !removeCutOffModel(join(CONFIG.modelsDir, preset.modelId))) throw err;
     // Not loaded again here: after a failed load, transformers.js fails every later one in this process

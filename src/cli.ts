@@ -10,7 +10,7 @@ import { searchPast } from "./tools/search-past.js";
 import { handleStatus } from "./tools/status.js";
 
 const USAGE = `Usage: oh-my-mem [command]     without a command: the MCP server
-  index [--background] [--project <name>] [--mode rebuild]
+  index [--background] [--confirm-model-download] [--project <name>] [--mode rebuild]
   search <words...>
   status
   reembed [--model <${Object.keys(EMBEDDING_PRESETS).join("|")}>]
@@ -33,7 +33,11 @@ export async function runCommand(args: string[]): Promise<void> {
   try {
     switch (command) {
       case "index":
-        return await index(option("--project"), option("--mode"));
+        return await index(
+          option("--project"),
+          option("--mode"),
+          rest.includes("--confirm-model-download") || rest.includes("--yes"),
+        );
       case "search":
         console.log(await searchPast(openTalks(), { queries: [rest.join(" ")] }));
         return;
@@ -62,9 +66,12 @@ export async function runCommand(args: string[]): Promise<void> {
   }
 }
 
-async function index(project?: string, mode?: string): Promise<void> {
+async function index(project?: string, mode?: string, confirmModelDownload = false): Promise<void> {
   if (mode !== undefined && mode !== "rebuild") throw new Error(`Unknown mode: ${mode}\n${USAGE}`);
-  const result = JSON.parse((await handleIndex(openTalks(), { mode, project })).content[0].text);
+  const result = JSON.parse(
+    (await handleIndex(openTalks(), { mode, project, ...(confirmModelDownload ? { confirm_model_download: true } : {}) }))
+      .content[0].text,
+  );
   console.error(`oh-my-mem: ${result.message}`);
   if (result.status !== "started") {
     process.exitCode = 1;
