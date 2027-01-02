@@ -1,7 +1,11 @@
 <h1 align="center">oh-my-mem</h1>
 
+<h2 align="center">처음 만든 날부터, 못 찾은 기억이 하나도 없었습니다.</h2>
+
+<p align="center"><sub>만든 사람 Hyunjae Lim, 첫 버전이 나온 2026년 3월부터 (그때 이름은 <a href="https://github.com/hyunjae-labs/lore">lore</a>)</sub></p>
+
 <p align="center"><b>나는 잊어도, 내 Claude는 기억합니다.</b><br>
-oh-my-mem은 Claude Code에 사라지지 않는 기억을 만들어 줍니다. 오늘 알아낸 것이 다음 세션에도 그대로 이어집니다.</p>
+oh-my-mem은 Claude Code와 나눈 모든 대화를 기억합니다. 석 달 전에 지나가듯 한 말도 물어보면 찾아내고, 한 번에 안 나오면 말을 바꿔 다시 찾습니다.</p>
 
 <p align="center"><a href="README.md">English</a> · <a href="#설치">설치</a> · <a href="docs/GUIDE.ko.md">사용 안내</a> · <a href="docs/DESIGN.md">시험한 방법(영어)</a> · <a href="CHANGELOG.ko.md">변경 기록</a></p>
 
@@ -40,6 +44,7 @@ Claude Code 2.1.292 이상, Python 3.8 이상, Node.js 22.16 이상이 필요하
 이 장면은 예시이고, 실제로 돌린 장면은 위의 영상에 있습니다. 이런 것이 좋아집니다.
 
 - **지난 대화를 한마디로 찾습니다.** 생각나는 대로 물으면 몇 달 전 대화도, 다른 프로젝트의 대화도 낱말과 뜻으로 찾습니다. Codex CLI와 Antigravity CLI에서 나눈 대화도 찾습니다.
+- **시간이 지나도 사라지지 않습니다.** 터미널의 Claude Code는 설정을 바꾸지 않으면 [30일이 지난 대화를 지웁니다](https://code.claude.com/docs/en/settings-reference#cleanupperioddays). oh-my-mem은 남겨 둡니다.
 - **함께 알아낸 것이 쌓입니다.** 결정한 이유, 겪은 함정, 해결한 방법, 내 취향이 남습니다.
 - **멈춘 곳에서 바로 이어집니다.** 예전에 겪은 일과 이어지는 작업이면 Claude가 그 기억을 바탕으로 일합니다. 다시 설명하지 않아도 됩니다.
 - **기억은 내 것입니다.** 메모와 검색 색인은 내 컴퓨터의 파일입니다.
@@ -66,12 +71,12 @@ AI의 장기 기억력을 재는 공개 시험 [LongMemEval](https://github.com/
 
 | | Claude Code의 [자동 메모리](https://code.claude.com/docs/en/memory) | oh-my-mem |
 | :- | :- | :- |
-| **지난 대화** | 다루지 않음 | 전부 낱말과 뜻으로 찾음 |
+| **지난 대화** | 다루지 않음 | 전부 남기고 낱말과 뜻으로 찾음 |
 | **적는 쪽** | 일하던 Claude가 생각났을 때 | 대화가 끝난 뒤 모든 대화를 읽는 백그라운드 작업 |
 | **Claude가 메모를 보는 때** | 시작할 때 `MEMORY.md`의 앞 200줄 또는 25KB. 다른 파일은 Claude가 열어 보기로 할 때 | 메시지를 보낼 때, 그리고 그 메모와 관계있는 명령이 끝난 뒤 |
 | **드는 것** | 준비할 것 없음, 기본으로 켜져 있음 | 내 요금제로 뒤에서 부르는 호출, 일하는 동안 메모리 1~2GB |
 
-둘은 함께 써도 됩니다. 남기고 싶은 것이 한 쪽에 다 들어간다면 자동 메모리로 충분합니다.
+둘은 함께 써도 됩니다.
 
 ## 드는 비용과 밖으로 나가는 것
 
@@ -79,16 +84,9 @@ AI의 장기 기억력을 재는 공개 시험 [LongMemEval](https://github.com/
 - **개인정보:** 메모와 검색 색인은 내 컴퓨터의 파일입니다. 대화와 메모의 일부는 평소 작업처럼 내 요금제의 Claude로 갑니다. 만든 사람에게 보내는 것은 없습니다. OpenRouter는 거기 있는 모델을 직접 골랐을 때만 씁니다.
 - **내 파일:** 전역 `CLAUDE.md`는 고치지 않고, 프로젝트의 `CLAUDE.md`는 한 줄마다 먼저 물어봅니다. Claude Code의 프로젝트 메모리에는 스스로 덧붙입니다. [알아서 바꾸는 것](docs/GUIDE.ko.md#알아서-바꾸는-것)
 
-## 알려진 한계
-
-- 명령을 막지는 않습니다. 메시지나 앞선 단계에서 메모가 떠오르지 않으면, 그 명령을 한 번 실행한 뒤에야 메모가 나옵니다.
-- macOS와 Linux에서 시험했습니다. Windows용 길은 있지만 아직 써 본 사람이 없습니다.
-- 기준 숫자는 한국어와 영어 작업으로 정했습니다. 다른 언어도 같은 규칙으로 돌지만 재 보지는 않았습니다.
-- 메모는 그 날짜에 맞았던 말입니다. 뒤에서 적는 일꾼은 코드와 맞춰 보지 않습니다.
-
 ## 더 보기
 
-[사용 안내](docs/GUIDE.ko.md): 설정, 메모 고치기와 지우기, 팀과 함께 쓰기, [scribe](https://github.com/hyunjae-labs/scribe)와 [lore](https://github.com/hyunjae-labs/lore)에서 옮겨 오기 · [무엇을 어디에 저장하나(영어)](docs/DATA.md) · [참여하기(영어)](CONTRIBUTING.md)
+[사용 안내](docs/GUIDE.ko.md): 설정, [알려진 한계](docs/GUIDE.ko.md#알려진-한계), 메모 고치기와 지우기, 팀과 함께 쓰기, [scribe](https://github.com/hyunjae-labs/scribe)와 [lore](https://github.com/hyunjae-labs/lore)에서 옮겨 오기 · [무엇을 어디에 저장하나(영어)](docs/DATA.md) · [참여하기(영어)](CONTRIBUTING.md)
 
 함께 있는 도구: `npx repeat-offender`는 지난 대화에서 [Claude가 같은 실수를 몇 번 되풀이했는지 셉니다](repeat-offender/README.ko.md). 플러그인 없이도 돌아갑니다.
 

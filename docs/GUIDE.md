@@ -111,6 +111,13 @@ Shared notes lie outside your projects, so Claude Code asks before Claude opens 
 
 All of it is measured on the records of one person, graded by a model. Yours can differ. Methods and more numbers: [DESIGN.md](DESIGN.md).
 
+## Known limits
+
+- It does not stop a command. When neither your message nor an earlier step brings the note up, it comes only after the command has run once.
+- Tested on macOS and Linux. The hooks have a Windows path that nobody has tried yet.
+- The numbers were chosen on Korean and English work. Other languages work by the same rules but were not measured.
+- A note is a claim from its date. The background worker does not check it against your code.
+
 ## The npm package
 
 `oh-my-mem` on npm holds the same files. The plugin does not need it. It is there for other tools that speak MCP: `npx -y oh-my-mem` starts the search server (`search_past`, `read_past` and the index), without the notes that come by themselves.
